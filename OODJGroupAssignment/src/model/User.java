@@ -25,7 +25,7 @@ public abstract class User {
 
     // Abstract method (wajib dibuat di setiap subclass/role nanti)
     public abstract String getRole();
-    public abstract String[] getMenuItems();
+    public abstract String[] getMenuOptions();
 
     // Getter Methods
     public String getId() { return id; }
