@@ -1,13 +1,18 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package model;
 
-/**
- *
- * @author edeli
- */
-public class FacilitiesOfficer {
-    
+public class FacilitiesOfficer extends User {
+
+    public FacilitiesOfficer(String userId, String userUsername, String userPassword, String userName, String userEmail) {
+        super(userId, userUsername, userPassword, userName, userEmail);
+    }
+
+    @Override
+    public String getRole() {
+        return FACILITIES;
+    }
+
+    @Override
+    public String[] getMenuOptions() {
+        return new String[]{"Equipment Inventory", "Facility Problems", "Stock Reports"};
+    }
 }
