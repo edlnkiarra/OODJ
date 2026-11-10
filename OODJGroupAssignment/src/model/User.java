@@ -93,6 +93,3 @@ public static User fromFileString(String line) {
 }
 
 }
-
-//test
-//janice
