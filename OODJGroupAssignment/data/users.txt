@@ -1,0 +1,23 @@
+M001|Mason|manager|manager123|mason@sda.com|0123456789|Manager
+M002|Logan|manager|manager123|logan@sda.com|0123456790|Manager
+M003|Lucas|manager|manager123|lucas@sda.com|0123456791|Manager
+
+A001|Emma|admin|admin123|emma@sda.com|0123456780|Administrator
+A002|Olivia|admin|admin123|olivia@sda.com|0123456785|Administrator
+A003|Ava|admin|admin123|ava@sda.com|0123456786|Administrator
+
+I001|Ethan|instructor|inst123|ethan@sda.com|0123456781|Instructor
+I002|Noah|instructor|inst123|noah@sda.com|0123456787|Instructor
+I003|Liam|instructor|inst123|liam@sda.com|0123456788|Instructor
+
+S001|James|student|stud123|james@sda.com|0123456782|Student
+S002|Owen|student|stud123|owen@sda.com|0123456792|Student
+S003|Henry|student|stud123|henry@sda.com|0123456793|Student
+
+F001|Grace|facilities|fac123|grace@sda.com|0123456783|Facilities Officer
+F002|Chloe|facilities|fac123|chloe@sda.com|0123456794|Facilities Officer
+F003|Zoe|facilities|fac123|zoe@sda.com|0123456795|Facilities Officer
+
+T001|Ella|attendance|att123|ella@sda.com|0123456784|Attendance Officer
+T002|Mia|attendance|att123|mia@sda.com|0123456796|Attendance Officer
+T003|Lily|attendance|att123|0123456797|Attendance Officer
