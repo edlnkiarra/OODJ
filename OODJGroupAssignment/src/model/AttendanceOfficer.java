@@ -2,7 +2,12 @@ package model;
 
 public class AttendanceOfficer extends User {
 
-    public AttendanceOfficer(String userId, String userUsername, String userPassword, String userName, String userEmail) {
+    public AttendanceOfficer(
+            String userId, 
+            String userUsername, 
+            String userPassword, 
+            String userName, 
+            String userEmail) {
         super(userId, userUsername, userPassword, userName, userEmail);
     }
 

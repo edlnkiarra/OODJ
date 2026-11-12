@@ -2,7 +2,12 @@ package model;
 
 public class Student extends User {
 
-    public Student(String userId, String userUsername, String userPassword, String userName, String userEmail) {
+    public Student(
+            String userId, 
+            String userUsername, 
+            String userPassword, 
+            String userName, 
+            String userEmail) {
         super(userId, userUsername, userPassword, userName, userEmail);
     }
 

@@ -2,7 +2,12 @@ package model;
 
 public class Administrator extends User {
 
-    public Administrator(String userId, String userUsername, String userPassword, String userName, String userEmail) {
+    public Administrator(
+            String userId, 
+            String userUsername, 
+            String userPassword, 
+            String userName, 
+            String userEmail) {
         super(userId, userUsername, userPassword, userName, userEmail);
     }
 

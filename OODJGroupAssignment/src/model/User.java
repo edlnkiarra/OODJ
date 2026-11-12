@@ -15,7 +15,12 @@ public abstract class User {
     private String name;
     private String email;
 
-    protected User(String userId, String userUsername, String userPassword, String userName, String userEmail) {
+    protected User(
+            String userId, 
+            String userUsername, 
+            String userPassword, 
+            String userName, 
+            String userEmail) {
         id = userId;
         username = userUsername;
         password = userPassword;
@@ -50,7 +55,14 @@ public abstract class User {
     return role.substring(0, 3);
 }
 
-public static User create(String role, String id, String username, String password, String name, String email, String specialty) {
+public static User create(
+        String role, 
+        String id, 
+        String username, 
+        String password, 
+        String name, 
+        String email, 
+        String specialty) {
     if (role.equals(MANAGER)) {
         return new Manager(id, username, password, name, email);
     }

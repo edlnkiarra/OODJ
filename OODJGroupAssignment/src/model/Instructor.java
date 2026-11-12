@@ -3,8 +3,13 @@ package model;
 public class Instructor extends User {
     private String specialty;
 
-    public Instructor(String userId, String userUsername, String userPassword, String userName,
-                      String userEmail, String userSpecialty) {
+    public Instructor(
+            String userId, 
+            String userUsername, 
+            String userPassword, 
+            String userName,
+            String userEmail, 
+            String userSpecialty) {
         super(userId, userUsername, userPassword, userName, userEmail);
         specialty = userSpecialty;
     }
