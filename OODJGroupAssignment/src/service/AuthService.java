@@ -1,34 +1,23 @@
 package service;
 
 import java.util.ArrayList;
-import model.*;
+import model.User;
 import util.FileHandler;
 
 public class AuthService {
 
-    // Return User kalau  login benar, null kalau salah
+    // Return User kalau login benar, null kalau salah
     public User login(String username, String password) {
         ArrayList<String> lines = FileHandler.readFile("data/users.txt");
 
         for (String line : lines) {
-            String[] p = line.split("\\|");
-
-            if (p[2].equals(username) && p[3].equals(password)) {
-                String role = p[6];
-
-                if (role.equals("Manager")) {
-    return new Manager(p[0], p[1], p[2], p[3], p[4]);
-} else if (role.equals("Administrator")) {
-    return new Administrator(p[0], p[1], p[2], p[3], p[4]);
-} else if (role.equals("Instructor")) {
-    return new Instructor(p[0], p[1], p[2], p[3], p[4], p[5]);
-} else if (role.equals("Student")) {
-    return new Student(p[0], p[1], p[2], p[3], p[4]);
-} else if (role.equals("Facilities Officer")) {
-    return new FacilitiesOfficer(p[0], p[1], p[2], p[3], p[4]);
-} else if (role.equals("Attendance Officer")) {
-    return new AttendanceOfficer(p[0], p[1], p[2], p[3], p[4]);
-}
+            // User.fromFileString() sudah tahu urutan kolom yang benar
+            // (id|username|password|name|email|role[|specialty]) dan sudah
+            // bikin subclass yang tepat (Manager/Student/dst). Jadi tidak perlu
+            // split dan cek kolom manual di sini.
+            User user = User.fromFileString(line);
+            if (user.getUsername().equals(username) && user.getPassword().equals(password)) {
+                return user;
             }
         }
         return null;
