@@ -124,7 +124,11 @@ AuthService authService = new AuthService();
     if (user == null) {
         JOptionPane.showMessageDialog(this, "Wrong username or password.");
     } else {
-        new DashboardFrame(user).setVisible(true);
+        if (user.getRole().equals(User.MANAGER)) {
+            new ManagerDashboard(user).setVisible(true);
+        } else {
+            // new DashboardFrame(user).setVisible(true);
+        }
         dispose();
     }
     }//GEN-LAST:event_btnLoginActionPerformed
