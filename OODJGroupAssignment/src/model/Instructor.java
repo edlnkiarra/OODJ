@@ -1,35 +1,37 @@
 package model;
 
-public class Instructor extends User {
-    private String specialty;
+public class Instructor extends Staff {
+    private String specialization;
+    private double averageRating;
 
-    public Instructor(
-            String userId, 
-            String userUsername, 
-            String userPassword, 
-            String userName,
-            String userEmail, 
-            String userSpecialty) {
-        super(userId, userUsername, userPassword, userName, userEmail);
-        specialty = userSpecialty;
+    public Instructor(String id, String name, String email, String password, double salary,
+                      String specialization, double averageRating) {
+        super(id, name, email, password, Role.INSTRUCTOR, salary);
+        this.specialization = specialization;
+        this.averageRating = averageRating;
     }
 
-    public String getSpecialty() { return specialty; }
-    public void setSpecialty(String newSpecialty) { specialty = newSpecialty; }
+    public String getSpecialization(){
+        return specialization; 
+    }
+    public void setSpecialization(String specialization){ 
+        this.specialization = specialization; 
+    }
+
+    public double getAverageRating(){ 
+        return averageRating;
+    }
+    public void setAverageRating(double averageRating){
+        this.averageRating = averageRating; 
+    }
 
     @Override
-    public String getRole() {
-        return INSTRUCTOR;
+    public String getMenu() {
+        return "Instructor Dashboard - " + getName();
     }
 
-    @Override
-    public String[] getMenuOptions() {
-        return new String[]{"Manage Schedule", "Issue Facility Problem", "View Instructor Rating"};
-    }
-
-    // Instructor needs its own toFileString() because it has an extra field (specialty)
     @Override
     public String toFileString() {
-        return super.toFileString() + "|" + specialty;
+        return super.toFileString() + "|" + specialization + "|" + averageRating;
     }
 }

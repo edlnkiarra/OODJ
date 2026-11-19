@@ -1,23 +1,12 @@
 package model;
 
-public class AttendanceOfficer extends User {
-
-    public AttendanceOfficer(
-            String userId, 
-            String userUsername, 
-            String userPassword, 
-            String userName, 
-            String userEmail) {
-        super(userId, userUsername, userPassword, userName, userEmail);
+public class AttendanceOfficer extends Staff {
+    public AttendanceOfficer(String id, String name, String email, String password, double salary) {
+        super(id, name, email, password, Role.ATTENDANCE_OFFICER, salary);
     }
 
     @Override
-    public String getRole() {
-        return ATTENDANCE;
-    }
-
-    @Override
-    public String[] getMenuOptions() {
-        return new String[]{"Manage Attendance", "Attendance Records", "Attendance Report"};
+    public String getMenu(){
+        return "Attendance Officer Dashboard - " + getName();
     }
 }

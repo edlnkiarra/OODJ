@@ -1,23 +1,12 @@
 package model;
 
-public class Administrator extends User {
-
-    public Administrator(
-            String userId, 
-            String userUsername, 
-            String userPassword, 
-            String userName, 
-            String userEmail) {
-        super(userId, userUsername, userPassword, userName, userEmail);
+public class Administrator extends Staff{
+    public Administrator(String id, String name, String email, String password, double salary) {
+        super(id, name, email, password, Role.ADMINISTRATOR, salary);
     }
 
     @Override
-    public String getRole() {
-        return ADMIN;
-    }
-
-    @Override
-    public String[] getMenuOptions() {
-        return new String[]{"Manage Staff", "Manage Students", "Payment Records"};
+    public String getMenu(){
+        return "Administrator Dashboard - " + getName();
     }
 }

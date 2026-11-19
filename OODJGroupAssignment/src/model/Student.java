@@ -1,23 +1,27 @@
 package model;
 
 public class Student extends User {
+    private String martialArt; // Karate, Judo, ato apa 
 
-    public Student(
-            String userId, 
-            String userUsername, 
-            String userPassword, 
-            String userName, 
-            String userEmail) {
-        super(userId, userUsername, userPassword, userName, userEmail);
+    public Student(String id, String name, String email, String password, String martialArt) {
+        super(id, name, email, password, Role.STUDENT);
+        this.martialArt = martialArt;
+    }
+
+    public String getMartialArt(){
+        return martialArt; 
+    }
+    public void setMartialArt(String martialArt){ 
+        this.martialArt= martialArt; 
     }
 
     @Override
-    public String getRole() {
-        return STUDENT;
+    public String getMenu() {
+        return "Student Dashboard - " + getName();
     }
 
     @Override
-    public String[] getMenuOptions() {
-        return new String[]{"Book Classes", "Manage Payment", "Instructor Rating"};
+    public String toFileString() {
+        return super.toFileString() + "|" + martialArt;
     }
 }
