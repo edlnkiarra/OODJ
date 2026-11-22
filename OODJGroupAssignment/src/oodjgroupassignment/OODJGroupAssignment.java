@@ -1,16 +1,15 @@
+//
 package oodjgroupassignment;
 
-/**
- *
- * @author edelineeees
- */
+import javax.swing.SwingUtilities;
+import gui.LoginFrame;
+import util.DataInitializer;
+
 public class OODJGroupAssignment {
 
-    /**
-     * @param args the command line arguments
-     */
     public static void main(String[] args) {
-        // TODO code application logic here
+        DataInitializer.init();   // bikin data/users.txt & data/payments.txt kalau belum ada
+
+        SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
     }
-    
 }
