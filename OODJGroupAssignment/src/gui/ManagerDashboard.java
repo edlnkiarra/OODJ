@@ -1,4 +1,4 @@
-//GANTI
+//MAU DI GANTI
 package gui;
 
 import java.awt.*;
