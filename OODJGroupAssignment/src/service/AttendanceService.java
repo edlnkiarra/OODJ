@@ -132,9 +132,10 @@ public class AttendanceService {
 
     // Update existing attendance status
     public boolean updateAttendance(
-        String attendanceId, String newStatus) {
+            String attendanceId, String newStatus) {
 
-        if (!isValidStatus(newStatus)) {
+        if (attendanceId == null || attendanceId.trim().isEmpty()
+                || !isValidStatus(newStatus)) {
             return false;
         }
 
@@ -144,7 +145,7 @@ public class AttendanceService {
 
         for (Attendance a : records) {
 
-            if (a.getAttendanceId().equalsIgnoreCase(attendanceId)) {
+            if (a.getAttendanceId().equalsIgnoreCase(attendanceId.trim())) {
 
                 a.setStatus(newStatus);
                 found = true;
@@ -254,26 +255,85 @@ public class AttendanceService {
 
         return count;
     }
+    
+    // Count attendance by date and status
+    public int countByDateStatus(String date, String status) {
 
-    // Calculate attendance percentage
-    public double getAttendancePercentage(
-        String classId, String date) {
-
-        int present = countByStatus(classId, date, "Present");
-        int total = 0;
+        int count = 0;
 
         for (Attendance a : getAllAttendance()) {
-            if (a.getClassId().equalsIgnoreCase(classId)
-                    && a.getDate().equals(date)) {
-                total++;
+
+            if (a.getDate().equals(date)
+                    && a.getStatus().equalsIgnoreCase(status)) {
+                count++;
             }
-        }   
+        }
+
+        return count;
+    }
+
+    // Calculate attendance percentage by date
+    public double getDateAttendancePercentage(String date) {
+
+        int present = countByDateStatus(date, "Present");
+        int late = countByDateStatus(date, "Late");
+        int absent = countByDateStatus(date, "Absent");
+
+        int total = present + late + absent;
 
         if (total == 0) {
             return 0;
         }
 
-        return (present * 100.0) / total;
+        return ((present + late) * 100.0) / total;
+    }
+
+    // Calculate attendance percentage by class and date
+    public double getAttendancePercentage(String classId, String date) {
+
+        int present = countByStatus(classId, date, "Present");
+        int late = countByStatus(classId, date, "Late");
+        int absent = countByStatus(classId, date, "Absent");
+
+        int total = present + late + absent;
+
+        if (total == 0) {
+            return 0;
+        }
+
+        return ((present + late) * 100.0) / total;
+    }
+    
+    // Calculate attendance percentage by student
+    public double getStudentAttendancePercentage(String studentId) {
+
+        int present = countByStudentStatus(studentId, "Present");
+        int late = countByStudentStatus(studentId, "Late");
+        int absent = countByStudentStatus(studentId, "Absent");
+
+        int total = present + late + absent;
+
+        if (total == 0) {
+            return 0;
+        }
+
+        return ((present + late) * 100.0) / total;
+    }
+
+    // Calculate attendance percentage by class
+    public double getClassAttendancePercentage(String classId) {
+
+        int present = countByClassStatus(classId, "Present");
+        int late = countByClassStatus(classId, "Late");
+        int absent = countByClassStatus(classId, "Absent");
+
+        int total = present + late + absent;
+
+        if (total == 0) {
+            return 0;
+        }
+
+        return ((present + late) * 100.0) / total;
     }
 
     // Save updated attendance records
@@ -302,8 +362,9 @@ public class AttendanceService {
     private boolean isValidDate(String date) {
 
         try {
-            LocalDate.parse(date);
-            return true;
+            LocalDate parsedDate = LocalDate.parse(date);
+
+            return parsedDate.toString().equals(date);
 
         } catch (DateTimeParseException | NullPointerException e) {
             return false;

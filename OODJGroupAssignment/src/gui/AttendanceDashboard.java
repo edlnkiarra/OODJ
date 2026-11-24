@@ -336,7 +336,11 @@ public class AttendanceDashboard extends JFrame {
     // ATTENDANCE SUMMARY
     private void showSummary() {
 
-        String[] options = {"Student Report", "Class Report"};
+        String[] options = {
+            "Student Report",
+            "Class Report",
+            "Date Report"
+        };
 
         int choice = JOptionPane.showOptionDialog(
             this,
@@ -355,9 +359,11 @@ public class AttendanceDashboard extends JFrame {
 
         String reportType;
         String keyword;
+
         int present;
         int absent;
         int late;
+        double percentage;
 
         if (choice == 0) {
 
@@ -385,7 +391,10 @@ public class AttendanceDashboard extends JFrame {
                 keyword, "Late"
             );
 
-        } else {
+            percentage = attendanceService
+                .getStudentAttendancePercentage(keyword);
+
+        } else if (choice == 1) {
 
             reportType = "Class ID";
 
@@ -394,7 +403,7 @@ public class AttendanceDashboard extends JFrame {
             );
 
             if (keyword == null || keyword.trim().isEmpty()) {
-                return;
+            return;
             }
 
             keyword = keyword.trim();
@@ -410,9 +419,49 @@ public class AttendanceDashboard extends JFrame {
             late = attendanceService.countByClassStatus(
                 keyword, "Late"
             );
+
+            percentage = attendanceService
+                .getClassAttendancePercentage(keyword);
+
+        } else {
+
+            reportType = "Date";
+
+            keyword = JOptionPane.showInputDialog(
+                this, "Enter Date (yyyy-MM-dd):"
+            );
+
+            if (keyword == null || keyword.trim().isEmpty()) {
+                return;
+            }
+
+            keyword = keyword.trim();
+
+            present = attendanceService.countByDateStatus(
+                keyword, "Present"
+            );
+
+            absent = attendanceService.countByDateStatus(
+                keyword, "Absent"
+            );
+
+            late = attendanceService.countByDateStatus(
+                keyword, "Late"
+            );
+
+            percentage = attendanceService
+                .getDateAttendancePercentage(keyword);
         }
 
         int total = present + absent + late;
+
+        if (total == 0) {
+            JOptionPane.showMessageDialog(
+                this,
+                "No attendance records found for " + keyword
+            );
+            return;
+        }
 
         String message =
             "ATTENDANCE REPORT\n\n"
@@ -420,7 +469,11 @@ public class AttendanceDashboard extends JFrame {
             + "Total Attendance: " + total + "\n"
             + "Present: " + present + "\n"
             + "Absent: " + absent + "\n"
-            + "Late: " + late;
+            + "Late: " + late + "\n"
+            + String.format(
+                "Attendance Percentage: %.2f%%",
+                percentage
+            );
 
         JOptionPane.showMessageDialog(
             this,
