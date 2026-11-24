@@ -4,6 +4,12 @@
  */
 package gui;
 
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import model.*;
+import service.*;
+
 /**
  *
  * @author edeli
@@ -15,7 +21,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
     /**
      * Creates new form ManagerDashboard
      */
-    public ManagerDashboard() {
+    public ManagerDashboard(Manager manager) {
         initComponents();
     }
 
@@ -338,8 +344,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
         }
         //</editor-fold>
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new ManagerDashboard().setVisible(true));
+ 
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

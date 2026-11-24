@@ -123,7 +123,7 @@ public class LoginFrame extends javax.swing.JFrame {
 
     private void openDashboard(User user){
         if (user.getRole()== Role.MANAGER){
-                new ManagerPaneOld((Manager) user).setVisible(true);
+                new ManagerDashboard((Manager) user).setVisible(true);
         } else {
             JOptionPane.showMessageDialog(null, user.getMenu() + "\n(Dashboard belum dibuat)");
             new LoginFrame().setVisible(true);
