@@ -121,14 +121,19 @@ public class LoginFrame extends javax.swing.JFrame {
         dispose();
     }//GEN-LAST:event_btnLoginActionPerformed
 
-    private void openDashboard(User user){
-        if (user.getRole()== Role.MANAGER){
-                new ManagerDashboard((Manager) user).setVisible(true);
-        } else {
-            JOptionPane.showMessageDialog(null, user.getMenu() + "\n(Dashboard belum dibuat)");
-            new LoginFrame().setVisible(true);
-        }
+    private void openDashboard(User user) {
+    if (user.getRole() == Role.MANAGER) {
+        new ManagerDashboard((Manager) user).setVisible(true);
+    } else if (user.getRole() == Role.ATTENDANCE_OFFICER) {
+        new AttendanceDashboard().setVisible(true);
+    } else {
+        JOptionPane.showMessageDialog(
+            this,
+            user.getMenu() + "\n(Dashboard belum dibuat)"
+        );
+        new LoginFrame().setVisible(true);
     }
+}
     /**
      * @param args the command line arguments
      */
