@@ -15,14 +15,49 @@ import service.*;
  * @author edeli
  */
 public class ManagerDashboard extends javax.swing.JFrame {
+    private AdministratorService adminService = new AdministratorService();
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ManagerDashboard.class.getName());
-
-    /**
-     * Creates new form ManagerDashboard
-     */
+    // *****
     public ManagerDashboard(Manager manager) {
         initComponents();
+        setTitle(manager.getEmail());
+        
+        loadAdmins(adminService.getAll());
+    }
+    
+    //***
+    private void loadAdmins(List <Administrator> list){
+        DefaultTableModel model = (DefaultTableModel) tblAdmin.getModel();
+        model.setRowCount(0);             // emptying the table
+        for (Administrator a : list) {
+            model.addRow(new Object[]{a.getId(), a.getName(), a.getEmail(), a.getPassword(), a.getSalary()});
+        }
+    }
+    
+    // ** id == null berarti Add, selain itu Update. old = isi awal kotak input
+    private void saveAdmin(String id, String[] old) {
+        String name = JOptionPane.showInputDialog(this, "Name:", old[0]);
+        if (name == null) return;                 // null = user menekan Cancel
+        String email = JOptionPane.showInputDialog(this, "Email:", old[1]);
+        if (email == null) return;
+        String password = JOptionPane.showInputDialog(this, "Password:", old[2]);
+        if (password == null) return;
+        String salary = JOptionPane.showInputDialog(this, "Salary:", old[3]);
+        if (salary == null) return;
+
+        try {
+            double sal = Double.parseDouble(salary.trim());
+            if (id == null) {
+                adminService.add(name, email, password, sal);
+            } else {
+                adminService.update(id, name, email, password, sal);
+            }
+            loadAdmins(adminService.getAll());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Salary must be a number.");
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
     }
 
     /**
@@ -71,8 +106,10 @@ public class ManagerDashboard extends javax.swing.JFrame {
         jLabel1.setText("Search:");
 
         btnAdminSearch.setText("Search");
+        btnAdminSearch.addActionListener(this::btnAdminSearchActionPerformed);
 
         btnAdminReset.setText("Reset");
+        btnAdminReset.addActionListener(this::btnAdminResetActionPerformed);
 
         tblAdmin.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -96,8 +133,10 @@ public class ManagerDashboard extends javax.swing.JFrame {
         jScrollPane1.setViewportView(tblAdmin);
 
         btnAdminAdd.setText("Add");
+        btnAdminAdd.addActionListener(this::btnAdminAddActionPerformed);
 
         btnAdminUpdate.setText("Update");
+        btnAdminUpdate.addActionListener(this::btnAdminUpdateActionPerformed);
 
         btnAdminDelete.setText("Delete");
         btnAdminDelete.addActionListener(this::btnAdminDeleteActionPerformed);
@@ -315,37 +354,60 @@ public class ManagerDashboard extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    // ****
     private void btnAdminDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdminDeleteActionPerformed
-        // TODO add your handling code here:
+        int row = tblAdmin.getSelectedRow();
+        if (row<0){
+            JOptionPane.showMessageDialog(this, "Please select a row first.");
+            return;
+        }
+        String id = tblAdmin.getValueAt(row, 0).toString();   // kolom 0 = ID
+        int answer = JOptionPane.showConfirmDialog(this, "Delete " + id + "?");
+        if (answer == JOptionPane.YES_OPTION) {
+            try {
+                adminService.delete(id);
+                loadAdmins(adminService.getAll());
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage());
+            }
+        }
     }//GEN-LAST:event_btnAdminDeleteActionPerformed
 
     private void txtRevenueSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtRevenueSearchActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtRevenueSearchActionPerformed
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
+    private void btnAdminSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdminSearchActionPerformed
+        loadAdmins(adminService.search(txtAdminSearch.getText()));
+    }//GEN-LAST:event_btnAdminSearchActionPerformed
 
- 
-    }
+    private void btnAdminResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdminResetActionPerformed
+        txtAdminSearch.setText("");
+        loadAdmins(adminService.getAll());
+    }//GEN-LAST:event_btnAdminResetActionPerformed
+
+    // **
+    private void btnAdminAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdminAddActionPerformed
+        saveAdmin(null, new String[]{"","","",""});
+    }//GEN-LAST:event_btnAdminAddActionPerformed
+
+    //**
+    private void btnAdminUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdminUpdateActionPerformed
+        int row = tblAdmin.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Please select a row first.");
+            return;
+        }
+        String id = tblAdmin.getValueAt(row, 0).toString();
+        String[] old = {
+            tblAdmin.getValueAt(row, 1).toString(),   // name
+            tblAdmin.getValueAt(row, 2).toString(),   // email
+            tblAdmin.getValueAt(row, 3).toString(),   // password
+            tblAdmin.getValueAt(row, 4).toString()    // salary
+        };
+        saveAdmin(id, old);
+    }//GEN-LAST:event_btnAdminUpdateActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAdminAdd;
