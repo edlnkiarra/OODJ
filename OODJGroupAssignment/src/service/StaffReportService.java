@@ -37,6 +37,12 @@ public class StaffReportService {
         if (role.equals("FACILITIES_OFFICER")) {
             return new FacilitiesOfficer(p[0], p[1], p[2], p[3], Double.parseDouble(p[5]));
         }
+        if (role.equals("MANAGER")) {
+            return new Manager(p[0], p[1], p[2], p[3], Double.parseDouble(p[5]));
+        }
+        if (role.equals("ATTENDANCE_OFFICER")) {
+            return new AttendanceOfficer(p[0], p[1], p[2], p[3], Double.parseDouble(p[5]));
+        }
         return null;
     }
     
@@ -50,8 +56,9 @@ public class StaffReportService {
                 continue;
             }
             boolean roleMatch = (role == null || s.getRole() == role);
+            boolean idMatch = s.getId().toLowerCase().contains(k);
             boolean nameMatch = s.getName().toLowerCase().contains(k);
-            if (roleMatch && nameMatch) {
+            if (roleMatch && (idMatch||nameMatch)){
                 result.add(s);
             }
         }

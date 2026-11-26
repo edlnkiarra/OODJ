@@ -16,6 +16,8 @@ import service.*;
  */
 public class ManagerDashboard extends javax.swing.JFrame {
     private AdministratorService adminService = new AdministratorService();
+    private StaffReportService staffReportService = new StaffReportService();
+    private RevenueReportService revenueReportService = new RevenueReportService();
     
     // *****
     public ManagerDashboard(Manager manager) {
@@ -23,6 +25,13 @@ public class ManagerDashboard extends javax.swing.JFrame {
         setTitle(manager.getEmail());
         
         loadAdmins(adminService.getAll());
+        loadStaffReport();
+        loadRevenueReport("");
+    }
+    
+    private void logout() {
+    new gui.LoginFrame().setVisible(true);
+    this.dispose();
     }
     
     //***
@@ -59,7 +68,80 @@ public class ManagerDashboard extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
+    
+    // **
+    private Role getSelectedStaffRole() {
+    String selected = (String) cbStaffRole.getSelectedItem();
+    if (selected == null || selected.equalsIgnoreCase("All")) {
+        return null;
+    }
+    if (selected.equalsIgnoreCase("Administrator")) {
+        return Role.ADMINISTRATOR;
+    }
+    if (selected.equalsIgnoreCase("Instructor")) {
+        return Role.INSTRUCTOR;
+    }
+    if (selected.equalsIgnoreCase("Facilities Officer")) {
+        return Role.FACILITIES_OFFICER;
+    }
+    if (selected.equalsIgnoreCase("Manager")) {
+        return Role.MANAGER;
+    }
+    if (selected.equalsIgnoreCase("Attendance Officer")) {
+        return Role.ATTENDANCE_OFFICER;
+    }
+    return null;
+}
+    // **
+    private void loadStaffReport() {
+        try {
+            Role role = getSelectedStaffRole();
+            String name = txtStaffName.getText();
+            List<Staff> list = staffReportService.getStaffReport(role, name);
 
+            DefaultTableModel model = (DefaultTableModel) tblStaff.getModel();
+            model.setRowCount(0);
+            for (Staff s : list) {
+                model.addRow(new Object[]{
+                    s.getId(),
+                    s.getName(),
+                    s.getEmail(),
+                    s.getRole(),
+                    s.getSalary()
+                });
+            }
+
+            lblStaffTotal.setText("Total Staff: " + list.size());
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+
+    // **
+    private void loadRevenueReport(String keyword) {
+    try {
+        List<Payment> list = revenueReportService.getRevenueReport(keyword);
+
+        DefaultTableModel model = (DefaultTableModel) tblRevenue.getModel();
+        model.setRowCount(0);
+        for (Payment p : list) {
+            model.addRow(new Object[]{
+                p.getPaymentId(),
+                p.getBookingId(),
+                p.getId(),
+                p.getAmount(),
+                p.getPaymentDate(),
+                p.getMethod()
+            });
+        }
+
+        double total = revenueReportService.getTotalRevenue(list);
+        lblRevenueTotal.setText("Total Revenue: RM " + total);
+    } catch (Exception ex) {
+        JOptionPane.showMessageDialog(this, ex.getMessage());
+    }
+}
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -190,11 +272,12 @@ public class ManagerDashboard extends javax.swing.JFrame {
 
         jLabel3.setText("Role:");
 
-        cbStaffRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Administrator", "Instructor", "Facilities Officer" }));
+        cbStaffRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Manager", "Administrator", "Instructor", "Facilities Officer", "Attendance Officer", " " }));
 
         jLabel4.setText("Name:");
 
         btnStaffFilter.setText("Filter");
+        btnStaffFilter.addActionListener(this::btnStaffFilterActionPerformed);
 
         tblStaff.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -226,9 +309,6 @@ public class ManagerDashboard extends javax.swing.JFrame {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(29, 29, 29)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGap(6, 6, 6)
-                        .addComponent(lblStaffTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 829, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
@@ -241,7 +321,10 @@ public class ManagerDashboard extends javax.swing.JFrame {
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addComponent(cbStaffRole, javax.swing.GroupLayout.PREFERRED_SIZE, 149, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGap(28, 28, 28)
-                        .addComponent(btnStaffFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(btnStaffFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGap(6, 6, 6)
+                        .addComponent(lblStaffTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 165, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(42, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
@@ -270,6 +353,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
         txtRevenueSearch.addActionListener(this::txtRevenueSearchActionPerformed);
 
         btnRevenueSearch.setText("Search");
+        btnRevenueSearch.addActionListener(this::btnRevenueSearchActionPerformed);
 
         tblRevenue.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -331,6 +415,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
         tabMain.addTab("Revenue Report", jPanel3);
 
         btnLogout.setText("Logout");
+        btnLogout.addActionListener(this::btnLogoutActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -407,6 +492,21 @@ public class ManagerDashboard extends javax.swing.JFrame {
         };
         saveAdmin(id, old);
     }//GEN-LAST:event_btnAdminUpdateActionPerformed
+
+    private void btnStaffFilterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStaffFilterActionPerformed
+        // TODO add your handling code here:
+        loadStaffReport();
+    }//GEN-LAST:event_btnStaffFilterActionPerformed
+
+    private void btnRevenueSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRevenueSearchActionPerformed
+        // TODO add your handling code here:
+        loadRevenueReport(txtRevenueSearch.getText());
+    }//GEN-LAST:event_btnRevenueSearchActionPerformed
+
+    private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
+        // TODO add your handling code here:
+        logout();
+    }//GEN-LAST:event_btnLogoutActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
