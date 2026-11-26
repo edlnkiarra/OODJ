@@ -43,6 +43,15 @@ public class DataInitializer {
         "T005|Samuel Wright|samuel@sda.com|1234|ATTENDANCE_OFFICER|3150.0"
     );
 
+    // format: PaymentID|BookingID|StudentID|Amount|Date|Method
+    private static final List<String> DEFAULT_PAYMENTS = Arrays.asList(
+        "P001|B001|S001|150.0|2026-11-01|Cash",
+        "P002|B002|S002|200.0|2026-11-02|Card",
+        "P003|B003|S003|175.0|2026-11-03|Transfer",
+        "P004|B004|S004|220.0|2026-11-04|Cash",
+        "P005|B005|S005|180.0|2026-11-05|Card"
+    );
+
     // Call once at program start. Only creates files that do not exist yet,
     // so existing data is never overwritten.
     public static void init() {
@@ -59,7 +68,7 @@ public class DataInitializer {
 
             Path payments = Paths.get(PAYMENTS_FILE);
             if (!Files.exists(payments)) {
-                Files.createFile(payments);
+                Files.write(payments, DEFAULT_PAYMENTS);
             }
         } catch (IOException e) {
             throw new RuntimeException("Could not initialize data files: " + e.getMessage(), e);
