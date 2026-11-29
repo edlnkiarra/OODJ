@@ -9,6 +9,9 @@ public class DataInitializer {
     private static final String DATA_DIR = "data";
     private static final String USERS_FILE = "data/users.txt";
     private static final String PAYMENTS_FILE = "data/payments.txt";
+    private static final String CLASSES_FILE = "data/classes.txt";
+    private static final String ISSUES_FILE = "data/facility_issues.txt";
+    private static final String RATINGS_FILE = "data/ratings.txt";
 
     private static final List<String> DEFAULT_USERS = Arrays.asList(
         "M001|Arthur Morgan|arthur@sda.com|1234|MANAGER|5500.0",
@@ -51,6 +54,31 @@ public class DataInitializer {
         "P004|B004|S004|220.0|2026-11-04|Cash",
         "P005|B005|S005|180.0|2026-11-05|Card"
     );
+    
+    // ClassID|InstructorID|Discipline|Schedule|Capacity|Fee|Status
+    private static final List<String> DEFAULT_CLASSES = Arrays.asList(
+        "C001|I001|Karate|2026-11-10 10:00|15|150.0|ACTIVE",
+        "C002|I002|Judo|2026-11-11 10:00|15|200.0|ACTIVE",
+        "C003|I003|Taekwondo|2026-11-12 10:00|15|175.0|ACTIVE",
+        "C004|I004|MMA|2026-11-13 10:00|15|220.0|ACTIVE",
+        "C005|I005|Muay Thai|2026-11-14 10:00|15|180.0|ACTIVE"
+    );
+
+    // IssueID|InstructorID|LocationOrItem|Description|Status|ReportedDate
+    private static final List<String> DEFAULT_ISSUES = Arrays.asList(
+        "FI001|I001|Mat Room A|Torn training mats|PENDING|2026-11-20",
+        "FI002|I002|Hall 2|Air conditioner not cooling|IN_PROGRESS|2026-11-21",
+        "FI003|I004|Gym Lights|Broken ceiling light|RESOLVED|2026-11-15"
+    );
+
+    // RatingID|StudentID|InstructorID|ClassID|Score|Comment
+    private static final List<String> DEFAULT_RATINGS = Arrays.asList(
+        "R001|S001|I001|C001|5|Very clear teaching",
+        "R002|S002|I002|C002|4|Good class",
+        "R003|S003|I003|C003|5|Excellent",
+        "R004|S004|I004|C004|4|Tough but fun",
+        "R005|S005|I005|C005|5|Great energy"
+    );
 
     // Call once at program start. Only creates files that do not exist yet,
     // so existing data is never overwritten.
@@ -69,6 +97,19 @@ public class DataInitializer {
             Path payments = Paths.get(PAYMENTS_FILE);
             if (!Files.exists(payments)) {
                 Files.write(payments, DEFAULT_PAYMENTS);
+            }
+            
+            Path classes = Paths.get(CLASSES_FILE);
+            if (!Files.exists(classes)) {
+                Files.write(classes, DEFAULT_CLASSES);
+            }
+            Path issues = Paths.get(ISSUES_FILE);
+            if (!Files.exists(issues)) {
+                Files.write(issues, DEFAULT_ISSUES);
+            }
+            Path ratings = Paths.get(RATINGS_FILE);
+            if (!Files.exists(ratings)) {
+                Files.write(ratings, DEFAULT_RATINGS);
             }
         } catch (IOException e) {
             throw new RuntimeException("Could not initialize data files: " + e.getMessage(), e);

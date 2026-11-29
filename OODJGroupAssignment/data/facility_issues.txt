@@ -1,0 +1,3 @@
+FI001|I001|Mat Room A|Torn training mats|PENDING|2026-11-20
+FI002|I002|Hall 2|Air conditioner not cooling|IN_PROGRESS|2026-11-21
+FI003|I004|Gym Lights|Broken ceiling light|RESOLVED|2026-11-15
