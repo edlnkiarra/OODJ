@@ -89,16 +89,21 @@ public class AttendanceDashboard extends JFrame {
         );
 
         JButton btnRecord = new JButton("Record Attendance");
+        JButton btnRecordFromBooking =
+        new JButton("Record from Booking");
         JButton btnRefresh = new JButton("Refresh");
         JButton btnUpdate = new JButton("Update Status");
         JButton btnSummary = new JButton("Attendance Summary");
         JButton btnClear = new JButton("Clear");
+        JButton btnRegistered = new JButton("View Registered Students");
 
         buttonPanel.add(btnRecord);
+        buttonPanel.add(btnRecordFromBooking);
         buttonPanel.add(btnRefresh);
         buttonPanel.add(btnUpdate);
         buttonPanel.add(btnSummary);
         buttonPanel.add(btnClear);
+        buttonPanel.add(btnRegistered);
 
         JPanel topPanel = new JPanel(new BorderLayout(10, 10));
 
@@ -149,6 +154,9 @@ public class AttendanceDashboard extends JFrame {
                 "Attendance ID",
                 "Class ID",
                 "Student ID",
+                "Student Name",
+                "Instructor Name",
+                "Discipline",
                 "Date",
                 "Status"
             }, 0
@@ -186,6 +194,10 @@ public class AttendanceDashboard extends JFrame {
             txtSearchKeyword.setText("");
             loadAttendance();
         });
+        
+        btnRegistered.addActionListener(e -> viewRegisteredStudents());
+        
+        btnRecordFromBooking.addActionListener(e -> recordFromBooking());
     }
 
     // RECORD ATTENDANCE
@@ -228,10 +240,25 @@ public class AttendanceDashboard extends JFrame {
 
         for (Attendance a : records) {
 
+            String studentName =
+                attendanceService.getUserName(a.getId());
+
+            String instructorId =
+                attendanceService.getInstructorId(a.getClassId());
+
+            String instructorName =
+                attendanceService.getUserName(instructorId);
+
+            String discipline =
+                attendanceService.getDiscipline(a.getClassId());
+
             tableModel.addRow(new Object[]{
                 a.getAttendanceId(),
                 a.getClassId(),
                 a.getId(),
+                studentName,
+                instructorName,
+                discipline,
                 a.getDate(),
                 a.getStatus()
             });
@@ -268,21 +295,37 @@ public class AttendanceDashboard extends JFrame {
                 break;
 
             case "Instructor ID":
+                records = attendanceService.searchByInstructor(keyword);
+                break;
+
             case "Discipline":
-                JOptionPane.showMessageDialog(
-                    this,
-                    "This search will be available after Training Class integration."
-                );
-                return;
+                records = attendanceService.searchByDiscipline(keyword);
+                break;
         }
 
         tableModel.setRowCount(0);
 
         for (Attendance a : records) {
+
+            String studentName =
+                attendanceService.getUserName(a.getId());
+
+            String instructorId =
+                attendanceService.getInstructorId(a.getClassId());
+
+            String instructorName =
+                attendanceService.getUserName(instructorId);
+
+            String discipline =
+                attendanceService.getDiscipline(a.getClassId());
+
             tableModel.addRow(new Object[]{
                 a.getAttendanceId(),
                 a.getClassId(),
                 a.getId(),
+                studentName,
+                instructorName,
+                discipline,
                 a.getDate(),
                 a.getStatus()
             });
@@ -494,9 +537,73 @@ public class AttendanceDashboard extends JFrame {
 
         cmbStatus.setSelectedIndex(0);
     }
+    
+    // VIEW REGISTERED STUDENTS
+    private void viewRegisteredStudents() {
+
+        String classId = JOptionPane.showInputDialog(
+            this, "Enter Class ID:"
+        );
+
+        if (classId == null || classId.trim().isEmpty()) {
+            return;
+        }
+
+        classId = classId.trim();
+    
+        List<model.Booking> bookings =
+            attendanceService.getRegisteredStudents(classId);
+
+        if (bookings.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                this,
+                "No registered students found for " + classId
+            );
+            return;
+        }
+
+        String[] columns = {
+            "Booking ID",
+            "Student ID",
+            "Student Name",
+            "Class ID",
+            "Booking Date",
+            "Booking Status"
+        };
+
+        DefaultTableModel registeredModel =
+            new DefaultTableModel(columns, 0);
+
+        for (model.Booking b : bookings) {
+
+            String studentName =
+                attendanceService.getUserName(b.getId());
+
+            registeredModel.addRow(new Object[]{
+                b.getBookingId(),
+                b.getId(),
+                studentName,
+                b.getClassId(),
+                b.getBookingDate(),
+                b.getStatus()
+            });
+        }
+
+        JTable registeredTable = new JTable(registeredModel);
+
+        JScrollPane scrollPane = new JScrollPane(registeredTable);
+
+        JOptionPane.showMessageDialog(
+            this,
+            scrollPane,
+            "Registered Students - " + classId,
+            JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+    
     public static void main(String[] args) {
     SwingUtilities.invokeLater(() -> {
         new AttendanceDashboard().setVisible(true);
     });
-}
+    }
 }

@@ -6,8 +6,11 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 import model.Attendance;
+import model.Booking;
 
 public class AttendanceService {
 
@@ -381,5 +384,259 @@ public class AttendanceService {
         return status.equalsIgnoreCase("Present")
                 || status.equalsIgnoreCase("Absent")
                 || status.equalsIgnoreCase("Late");
+    }
+    // View students registered for a class
+    public List<Booking> getRegisteredStudents(String classId) {
+
+        List<Booking> registeredStudents = new ArrayList<>();
+
+        Path bookingFile = Paths.get("data/bookings.txt");
+
+        if (!Files.exists(bookingFile)) {
+            return registeredStudents;
+        }
+
+        try {
+            List<String> lines = Files.readAllLines(bookingFile);
+
+            for (String line : lines) {
+
+                String[] data = line.split("\\|", -1);
+
+                if (data.length == 5
+                        && data[2].equalsIgnoreCase(classId)
+                        && data[4].equalsIgnoreCase("BOOKED")) {
+
+                    registeredStudents.add(new Booking(
+                        data[0],
+                        data[1],
+                        data[2],
+                        data[3],
+                        data[4]
+                    ));
+                }
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException(
+                "Cannot read booking records.", e);
+        }
+
+        return registeredStudents;
+    }
+    // Generate the next Attendance ID
+    private String generateAttendanceId() {
+
+        int max = 0;
+
+        for (Attendance a : getAllAttendance()) {
+
+            String id = a.getAttendanceId();
+
+            if (id.startsWith("AT")) {
+                try {
+                    int number = Integer.parseInt(id.substring(2));
+
+                    if (number > max) {
+                        max = number;
+                    }
+                } catch (NumberFormatException e) {
+                    // Ignore invalid Attendance ID
+                }
+            }
+        }
+
+    return String.format("AT%03d", max + 1);
+    }
+
+    // Record attendance for a registered student
+    public boolean recordBookedStudentAttendance(
+        String classId, String studentId, String date, String status) {
+
+        boolean registered = false;
+
+        for (Booking b : getRegisteredStudents(classId)) {
+
+            if (b.getId().equalsIgnoreCase(studentId)) {
+                registered = true;
+                break;
+            }
+        }
+
+        if (!registered) {
+            return false;
+        }
+
+        String attendanceId = generateAttendanceId();
+
+        return recordAttendance(
+            attendanceId,
+            classId,
+            studentId,
+            date,
+            status
+        );
+    }
+    // Search attendance by Instructor ID
+    public List<Attendance> searchByInstructor(String instructorId) {
+
+        Set<String> classIds = new HashSet<>();
+
+        try {
+            Path file = Paths.get("data/classes.txt");
+
+            if (!Files.exists(file)) {
+                return new ArrayList<>();
+            }
+
+            List<String> lines = Files.readAllLines(file);
+
+            for (String line : lines) {
+
+                String[] data = line.split("\\|", -1);
+
+                if (data.length >= 7
+                        && data[1].equalsIgnoreCase(instructorId)) {
+
+                    classIds.add(data[0]);
+                }
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException("Cannot read class records.", e);
+        }
+
+        List<Attendance> result = new ArrayList<>();
+
+        for (Attendance a : getAllAttendance()) {
+            if (classIds.contains(a.getClassId())) {
+                result.add(a);
+            }
+        }
+
+            return result;
+    }
+
+    // Search attendance by Discipline
+    public List<Attendance> searchByDiscipline(String discipline) {
+
+        Set<String> classIds = new HashSet<>();
+
+        try {
+            Path file = Paths.get("data/classes.txt");
+
+            if (!Files.exists(file)) {
+                return new ArrayList<>();
+            }
+
+            List<String> lines = Files.readAllLines(file);
+
+            for (String line : lines) {
+
+                String[] data = line.split("\\|", -1);
+
+                if (data.length >= 7
+                        && data[2].equalsIgnoreCase(discipline)) {
+
+                    classIds.add(data[0]);
+                }
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException("Cannot read class records.", e);
+        }
+
+        List<Attendance> result = new ArrayList<>();
+
+        for (Attendance a : getAllAttendance()) {
+            if (classIds.contains(a.getClassId())) {
+                result.add(a);
+            }
+        }
+
+        return result;
+    }
+    // Get user name using User ID
+    public String getUserName(String userId) {
+
+        Path file = Paths.get("data/users.txt");
+
+        if (!Files.exists(file)) {
+            return userId;
+        }
+
+        try {
+            List<String> lines = Files.readAllLines(file);
+
+            for (String line : lines) {
+                String[] data = line.split("\\|", -1);
+
+                if (data.length >= 2
+                        && data[0].equalsIgnoreCase(userId)) {
+                    return data[1];
+                }
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException("Cannot read user records.", e);
+        }
+
+        return userId;
+    }
+
+    // Get instructor ID from Class ID
+    public String getInstructorId(String classId) {
+
+        Path file = Paths.get("data/classes.txt");
+
+        if (!Files.exists(file)) {
+            return "-";
+        }
+
+        try {
+            List<String> lines = Files.readAllLines(file);
+
+            for (String line : lines) {
+                String[] data = line.split("\\|", -1);
+
+                if (data.length >= 7
+                        && data[0].equalsIgnoreCase(classId)) {
+                    return data[1];
+                }
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException("Cannot read class records.", e);
+        }
+
+        return "-";
+    }
+
+    // Get discipline from Class ID
+    public String getDiscipline(String classId) {
+
+        Path file = Paths.get("data/classes.txt");
+
+        if (!Files.exists(file)) {
+            return "-";
+        }
+
+        try {
+            List<String> lines = Files.readAllLines(file);
+
+            for (String line : lines) {
+                String[] data = line.split("\\|", -1);
+            
+                if (data.length >= 7
+                        && data[0].equalsIgnoreCase(classId)) {
+                    return data[2];
+                }
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException("Cannot read class records.", e);
+        }
+
+        return "-";
     }
 }
