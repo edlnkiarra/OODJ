@@ -12,6 +12,8 @@ public class DataInitializer {
     private static final String CLASSES_FILE = "data/classes.txt";
     private static final String ISSUES_FILE = "data/facility_issues.txt";
     private static final String RATINGS_FILE = "data/ratings.txt";
+    private static final String ATTENDANCE_FILE = "data/attendance.txt";
+    private static final String BOOKINGS_FILE = "data/bookings.txt";
 
     private static final List<String> DEFAULT_USERS = Arrays.asList(
         "M001|Arthur Morgan|arthur@sda.com|1234|MANAGER|5500.0",
@@ -79,6 +81,39 @@ public class DataInitializer {
         "R004|S004|I004|C004|4|Tough but fun",
         "R005|S005|I005|C005|5|Great energy"
     );
+    
+    // format: AttendanceID|ClassID|StudentID|Date|Status
+    private static final List<String> DEFAULT_ATTENDANCE = Arrays.asList(
+        "AT001|C001|S001|2026-11-25|Present",
+        "AT002|C001|S002|2026-11-25|Present",
+        "AT003|C001|S003|2026-11-25|Absent",
+        "AT004|C001|S004|2026-11-25|Late",
+        "AT005|C001|S005|2026-11-25|Present",
+        "AT006|C002|S001|2026-11-26|Present",
+        "AT007|C002|S002|2026-11-26|Absent",
+        "AT008|C002|S003|2026-11-26|Present",
+        "AT009|C002|S004|2026-11-26|Present",
+        "AT010|C002|S005|2026-11-26|Late",
+        "AT011|C001|S001|2026-11-27|Late",
+        "AT012|C001|S002|2026-11-27|Present",
+        "AT013|C001|S003|2026-11-27|Present",
+        "AT014|C001|S004|2026-11-27|Absent",
+        "AT015|C001|S005|2026-11-27|Present",
+        "AT016|C002|S001|2026-11-28|Present",
+        "AT017|C002|S002|2026-11-28|Late",
+        "AT018|C002|S003|2026-11-28|Absent",
+        "AT019|C002|S004|2026-11-28|Present",
+        "AT020|C002|S005|2026-11-28|Present"
+    );
+    
+    // format: BookingID|StudentID|ClassID|BookingDate|Status
+    private static final List<String> DEFAULT_BOOKINGS = Arrays.asList(
+        "B001|S001|C001|2026-11-25|BOOKED",
+        "B002|S002|C001|2026-11-25|BOOKED",
+        "B003|S003|C001|2026-11-25|CANCELLED",
+        "B004|S004|C001|2026-11-25|BOOKED",
+        "B005|S005|C002|2026-11-26|BOOKED"
+    );
 
     // Call once at program start. Only creates files that do not exist yet,
     // so existing data is never overwritten.
@@ -110,6 +145,15 @@ public class DataInitializer {
             Path ratings = Paths.get(RATINGS_FILE);
             if (!Files.exists(ratings)) {
                 Files.write(ratings, DEFAULT_RATINGS);
+            }
+            Path attendance = Paths.get(ATTENDANCE_FILE);
+            if (!Files.exists(attendance)) {
+                Files.write(attendance, DEFAULT_ATTENDANCE);
+            }
+
+            Path bookings = Paths.get(BOOKINGS_FILE);
+            if (!Files.exists(bookings)) {
+                Files.write(bookings, DEFAULT_BOOKINGS);
             }
         } catch (IOException e) {
             throw new RuntimeException("Could not initialize data files: " + e.getMessage(), e);
