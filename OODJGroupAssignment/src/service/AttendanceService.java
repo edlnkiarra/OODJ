@@ -83,7 +83,7 @@ public class AttendanceService {
         String status) {
 
         initializeFile();
-        
+
         if (attendanceId == null || attendanceId.trim().isEmpty()
                 || classId == null || classId.trim().isEmpty()
                 || studentId == null || studentId.trim().isEmpty()
@@ -92,15 +92,35 @@ public class AttendanceService {
             return false;
         }
 
+        attendanceId = attendanceId.trim();
+        classId = classId.trim();
+        studentId = studentId.trim();
+        date = date.trim();
+        status = status.trim();
+
+        // Check whether student exists
+        if (!studentExists(studentId)) {
+            return false;
+        }
+
+        // Check whether class exists
+        if (!classExists(classId)) {
+            return false;
+        }
+
+        // Check whether student has an active booking
+        if (!hasActiveBooking(classId, studentId)) {
+            return false;
+        }
+
         List<Attendance> records = getAllAttendance();
 
-        // Prevent duplicate attendance for same student and class
+        // Prevent duplicate attendance
         for (Attendance a : records) {
 
             if (a.getClassId().equalsIgnoreCase(classId)
                     && a.getId().equalsIgnoreCase(studentId)
                     && a.getDate().equals(date)) {
-
                 return false;
             }
 
@@ -132,6 +152,7 @@ public class AttendanceService {
                 "Cannot save attendance.", e);
         }
     }
+
 
     // Update existing attendance status
     public boolean updateAttendance(
@@ -385,6 +406,82 @@ public class AttendanceService {
                 || status.equalsIgnoreCase("Absent")
                 || status.equalsIgnoreCase("Late");
     }
+    
+    // Check whether student exists
+    private boolean studentExists(String studentId) {
+
+        Path file = Paths.get("data/users.txt");
+
+        if (!Files.exists(file)) {
+            return false;
+        }
+
+        try {
+            List<String> lines = Files.readAllLines(file);
+
+            for (String line : lines) {
+
+                String[] data = line.split("\\|", -1);
+
+                if (data.length >= 5
+                        && data[0].equalsIgnoreCase(studentId)
+                        && data[4].equalsIgnoreCase("STUDENT")) {
+                    return true;
+                }
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException(
+                "Cannot read user records.", e);
+        }
+
+        return false;
+    }
+
+    // Check whether class exists
+    private boolean classExists(String classId) {
+
+        Path file = Paths.get("data/classes.txt");
+
+        if (!Files.exists(file)) {
+            return false;
+        }
+
+        try {
+            List<String> lines = Files.readAllLines(file);
+
+            for (String line : lines) {
+
+                String[] data = line.split("\\|", -1);
+
+                if (data.length >= 7
+                        && data[0].equalsIgnoreCase(classId)) {
+                    return true;
+                }
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException(
+                "Cannot read class records.", e);
+        }
+
+        return false;
+    }   
+
+    // Check whether student has an active booking
+    private boolean hasActiveBooking(
+            String classId, String studentId) {
+
+        for (Booking b : getRegisteredStudents(classId)) {
+
+            if (b.getId().equalsIgnoreCase(studentId)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // View students registered for a class
     public List<Booking> getRegisteredStudents(String classId) {
 

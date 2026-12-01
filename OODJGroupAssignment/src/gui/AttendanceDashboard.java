@@ -506,9 +506,21 @@ public class AttendanceDashboard extends JFrame {
             return;
         }
 
+        String displayName = keyword;
+
+        if (choice == 0) {
+            displayName = keyword + " - "
+                + attendanceService.getUserName(keyword);
+        }
+
+        if (choice == 1) {
+            displayName = keyword + " - "
+                + attendanceService.getDiscipline(keyword);
+        }
+
         String message =
             "ATTENDANCE REPORT\n\n"
-            + reportType + ": " + keyword + "\n\n"
+            + reportType + ": " + displayName + "\n\n"
             + "Total Attendance: " + total + "\n"
             + "Present: " + present + "\n"
             + "Absent: " + absent + "\n"
@@ -600,6 +612,120 @@ public class AttendanceDashboard extends JFrame {
             JOptionPane.INFORMATION_MESSAGE
         );
     }
+    
+    
+    // RECORD ATTENDANCE FROM CLASS BOOKINGS
+    private void recordFromBooking() {
+
+        String classId = JOptionPane.showInputDialog(
+            this, "Enter Class ID:"
+        );
+
+        if (classId == null || classId.trim().isEmpty()) {
+            return;
+        }
+
+        classId = classId.trim();
+
+        List<model.Booking> bookings =
+            attendanceService.getRegisteredStudents(classId);
+
+        if (bookings.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                this,
+                "No registered students found for " + classId
+            );
+            return;
+        }
+
+        // Prepare student selection with names
+        String[] students = new String[bookings.size()];
+
+        for (int i = 0; i < bookings.size(); i++) {
+
+            String studentId = bookings.get(i).getId();
+
+            String studentName =
+                attendanceService.getUserName(studentId);
+
+            students[i] = studentId + " - " + studentName;
+        }
+
+        String selectedStudent = (String) JOptionPane.showInputDialog(
+            this,
+            "Select Student:",
+            "Select Registered Student",
+            JOptionPane.QUESTION_MESSAGE,
+            null,
+            students,
+            students[0]
+        );
+
+        if (selectedStudent == null) {
+            return;
+        }
+
+        String studentId = selectedStudent.split(" - ", 2)[0];
+
+        // Enter attendance date
+        String date = JOptionPane.showInputDialog(
+            this, "Enter Attendance Date (yyyy-MM-dd):"
+        );
+
+        if (date == null || date.trim().isEmpty()) {
+            return;
+        }
+
+        date = date.trim();
+
+        // Select attendance status
+        String[] statuses = {"Present", "Absent", "Late"};
+
+        String status = (String) JOptionPane.showInputDialog(
+            this,
+            "Select Attendance Status:",
+            "Attendance Status",
+            JOptionPane.QUESTION_MESSAGE,
+            null,
+            statuses,
+            statuses[0]
+        );
+
+        if (status == null) {
+            return;
+        }
+
+        boolean success =
+            attendanceService.recordBookedStudentAttendance(
+                classId,
+                studentId,
+                date,
+                status
+            );
+
+        if (success) {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Attendance recorded successfully!\n\n"
+                + "Class ID: " + classId + "\n"
+                + "Student ID: " + studentId + "\n"
+                + "Date: " + date + "\n"
+                + "Status: " + status
+            );
+
+            loadAttendance();
+
+        } else {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Unable to record attendance.\n"
+                + "Please check the date or duplicate record."
+            );
+        }
+    }
+
     
     public static void main(String[] args) {
     SwingUtilities.invokeLater(() -> {
