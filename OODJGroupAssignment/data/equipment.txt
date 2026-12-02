@@ -1,0 +1,20 @@
+E001|Training Mat|Training Equipment|20|Good
+E002|Punching Bag|Training Equipment|8|Good
+E003|Boxing Gloves|Protective Equipment|15|Good
+E004|Hand Wraps|Protective Equipment|30|Good
+E005|Karate Uniform|Uniform|25|Good
+E006|Taekwondo Uniform|Uniform|18|Good
+E007|Focus Mitts|Training Equipment|12|Good
+E008|Kick Shield|Training Equipment|10|Good
+E009|Head Guard|Protective Equipment|14|Good
+E010|Shin Guards|Protective Equipment|16|Good
+E011|Chest Protector|Protective Equipment|10|Good
+E012|Mouth Guard|Protective Equipment|20|Good
+E013|Training Cones|Training Equipment|40|Good
+E014|Skipping Rope|Training Equipment|22|Good
+E015|Dumbbell Set|Fitness Equipment|6|Good
+E016|Exercise Bench|Fitness Equipment|4|Good
+E017|First Aid Kit|Safety Equipment|5|Good
+E018|Water Dispenser|Facility Equipment|3|Good
+E019|Cleaning Mop|Cleaning Equipment|7|Good
+E020|Storage Rack|Facility Equipment|5|Good

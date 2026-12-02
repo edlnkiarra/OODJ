@@ -14,6 +14,7 @@ public class DataInitializer {
     private static final String RATINGS_FILE = "data/ratings.txt";
     private static final String ATTENDANCE_FILE = "data/attendance.txt";
     private static final String BOOKINGS_FILE = "data/bookings.txt";
+    private static final String EQUIPMENT_FILE = "data/equipment.txt";
 
     private static final List<String> DEFAULT_USERS = Arrays.asList(
         "M001|Arthur Morgan|arthur@sda.com|1234|MANAGER|5500.0",
@@ -114,6 +115,31 @@ public class DataInitializer {
         "B004|S004|C001|2026-11-25|BOOKED",
         "B005|S005|C002|2026-11-26|BOOKED"
     );
+    
+    // format: EquipmentID|Name|Category|Quantity|Condition
+    private static final List<String> DEFAULT_EQUIPMENT = Arrays.asList(
+        "E001|Training Mat|Training Equipment|20|Good",
+        "E002|Punching Bag|Training Equipment|8|Good",
+        "E003|Boxing Gloves|Protective Equipment|15|Good",
+        "E004|Hand Wraps|Protective Equipment|30|Good",
+        "E005|Karate Uniform|Uniform|25|Good",
+        "E006|Taekwondo Uniform|Uniform|18|Good",
+        "E007|Focus Mitts|Training Equipment|12|Good",
+        "E008|Kick Shield|Training Equipment|10|Good",
+        "E009|Head Guard|Protective Equipment|14|Good",
+        "E010|Shin Guards|Protective Equipment|16|Good",
+        "E011|Chest Protector|Protective Equipment|10|Good",
+        "E012|Mouth Guard|Protective Equipment|20|Good",
+        "E013|Training Cones|Training Equipment|40|Good",
+        "E014|Skipping Rope|Training Equipment|22|Good",
+        "E015|Dumbbell Set|Fitness Equipment|6|Good",
+        "E016|Exercise Bench|Fitness Equipment|4|Good",
+        "E017|First Aid Kit|Safety Equipment|5|Good",
+        "E018|Water Dispenser|Facility Equipment|3|Good",
+        "E019|Cleaning Mop|Cleaning Equipment|7|Good",
+        "E020|Storage Rack|Facility Equipment|5|Good"
+    );
+
 
     // Call once at program start. Only creates files that do not exist yet,
     // so existing data is never overwritten.
@@ -154,6 +180,11 @@ public class DataInitializer {
             Path bookings = Paths.get(BOOKINGS_FILE);
             if (!Files.exists(bookings)) {
                 Files.write(bookings, DEFAULT_BOOKINGS);
+            }
+            
+            Path equipment = Paths.get(EQUIPMENT_FILE);
+            if (!Files.exists(equipment)) {
+                Files.write(equipment, DEFAULT_EQUIPMENT);
             }
         } catch (IOException e) {
             throw new RuntimeException("Could not initialize data files: " + e.getMessage(), e);
