@@ -15,16 +15,14 @@ import service.*;
  * @author edeli
  */
 public class ManagerDashboard extends javax.swing.JFrame {
-    private AdministratorService adminService = new AdministratorService();
-    private StaffReportService staffReportService = new StaffReportService();
-    private RevenueReportService revenueReportService = new RevenueReportService();
+    private ManagerService managerService = new ManagerService();;
     
     // *****
     public ManagerDashboard(Manager manager) {
         initComponents();
         setTitle(manager.getEmail());
         
-        loadAdmins(adminService.getAll());
+        loadAdmins(managerService.getAll());
         loadStaffReport();
         loadRevenueReport("");
     }
@@ -57,11 +55,11 @@ public class ManagerDashboard extends javax.swing.JFrame {
         try {
             double sal = Double.parseDouble(salary.trim());
             if (id == null) {
-                adminService.add(name, email, password, sal);
+                managerService.add(name, email, password, sal);
             } else {
-                adminService.update(id, name, email, password, sal);
+                managerService.update(id, name, email, password, sal);
             }
-            loadAdmins(adminService.getAll());
+            loadAdmins(managerService.getAll());
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Salary must be a number.");
         } catch (Exception ex) {
@@ -97,7 +95,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
         try {
             Role role = getSelectedStaffRole();
             String name = txtStaffName.getText();
-            List<Staff> list = staffReportService.getStaffReport(role, name);
+            List<Staff> list = managerService.getStaffReport(role, name);
 
             DefaultTableModel model = (DefaultTableModel) tblStaff.getModel();
             model.setRowCount(0);
@@ -120,7 +118,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
     // **
     private void loadRevenueReport(String keyword) {
     try {
-        List<Payment> list = revenueReportService.getRevenueReport(keyword);
+        List<Payment> list = managerService.getRevenueReport(keyword);
 
         DefaultTableModel model = (DefaultTableModel) tblRevenue.getModel();
         model.setRowCount(0);
@@ -135,7 +133,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
             });
         }
 
-        double total = revenueReportService.getTotalRevenue(list);
+        double total = managerService.getTotalRevenue(list);
         lblRevenueTotal.setText("Total Revenue: RM " + total);
     } catch (Exception ex) {
         JOptionPane.showMessageDialog(this, ex.getMessage());
@@ -450,8 +448,8 @@ public class ManagerDashboard extends javax.swing.JFrame {
         int answer = JOptionPane.showConfirmDialog(this, "Delete " + id + "?");
         if (answer == JOptionPane.YES_OPTION) {
             try {
-                adminService.delete(id);
-                loadAdmins(adminService.getAll());
+                managerService.delete(id);
+                loadAdmins(managerService.getAll());
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage());
             }
@@ -463,12 +461,12 @@ public class ManagerDashboard extends javax.swing.JFrame {
     }//GEN-LAST:event_txtRevenueSearchActionPerformed
 
     private void btnAdminSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdminSearchActionPerformed
-        loadAdmins(adminService.search(txtAdminSearch.getText()));
+        loadAdmins(managerService.search(txtAdminSearch.getText()));
     }//GEN-LAST:event_btnAdminSearchActionPerformed
 
     private void btnAdminResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdminResetActionPerformed
         txtAdminSearch.setText("");
-        loadAdmins(adminService.getAll());
+        loadAdmins(managerService.getAll());
     }//GEN-LAST:event_btnAdminResetActionPerformed
 
     // **
