@@ -71,7 +71,19 @@ public class DataInitializer {
     private static final List<String> DEFAULT_ISSUES = Arrays.asList(
         "FI001|I001|Mat Room A|Torn training mats|PENDING|2026-11-20",
         "FI002|I002|Hall 2|Air conditioner not cooling|IN_PROGRESS|2026-11-21",
-        "FI003|I004|Gym Lights|Broken ceiling light|RESOLVED|2026-11-15"
+        "FI003|I004|Gym Lights|Broken ceiling light|RESOLVED|2026-11-15",
+        "FI004|I003|Mat Room B|Damaged floor tiles|PENDING|2026-11-22",
+        "FI005|I001|Main Hall|Water leakage|IN_PROGRESS|2026-11-23",
+        "FI006|I005|Changing Room A|Broken shower tap|PENDING|2026-11-24",
+        "FI007|I002|Equipment Store|Broken storage cabinet|IN_PROGRESS|2026-11-25",
+        "FI008|I004|Hall 1|Faulty power socket|PENDING|2026-11-26",
+        "FI009|I003|Mat Room A|Loose wall mirror|IN_PROGRESS|2026-11-27",
+        "FI010|I005|Main Entrance|Broken door lock|RESOLVED|2026-11-18",
+        "FI011|I001|Changing Room B|Clogged floor drain|PENDING|2026-11-28",
+        "FI012|I002|Hall 2|Flickering exit sign|IN_PROGRESS|2026-11-29",
+        "FI013|I004|Mat Room B|Cracked ventilation grille|PENDING|2026-11-30",
+        "FI014|I003|Reception Area|Malfunctioning intercom|RESOLVED|2026-11-19",
+        "FI015|I005|Main Hall|Worn-out padding on pillar|PENDING|2026-12-01"
     );
 
     // RatingID|StudentID|InstructorID|ClassID|Score|Comment
