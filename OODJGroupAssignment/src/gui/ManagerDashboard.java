@@ -25,7 +25,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
         
         loadAdmins(managerService.getAll());
         loadStaffReport();
-        loadRevenueReport("");
+        loadFilteredRevenue();
     }
     
     private void logout() {
@@ -127,31 +127,48 @@ public class ManagerDashboard extends javax.swing.JFrame {
         }
     }
 
-    // **
-    private void loadRevenueReport(String keyword) {
+    //****
+    private void loadFilteredRevenue() {
     try {
-        List<Payment> list = managerService.getRevenueReport(keyword);
+        String keyword = txtRevenueSearch.getText().trim();
+        String year = cbRevYear.getSelectedItem().toString();
+        String month = cbRevMonth.getSelectedItem().toString();
+        String method = cbRevMethod.getSelectedItem().toString();
 
         DefaultTableModel model = (DefaultTableModel) tblRevenue.getModel();
         model.setRowCount(0);
-        for (Payment p : list) {
-            model.addRow(new Object[]{
-                p.getPaymentId(),
-                p.getBookingId(),
-                p.getId(),
-                p.getAmount(),
-                p.getPaymentDate(),
-                p.getMethod()
-            });
+
+        List<Payment> filtered = new java.util.ArrayList<>();
+        for (Payment p : managerService.getRevenueReport(keyword)) {
+            String date = p.getPaymentDate(); // contoh: 2026-11-01
+
+            boolean okYear = year.equals("All") || date.startsWith(year);
+            boolean okMonth = month.equals("All") || date.contains("-" + month + "-");
+            boolean okMethod = method.equals("All") || p.getMethod().equalsIgnoreCase(method);
+
+            if (okYear && okMonth && okMethod) {
+                filtered.add(p);
+                model.addRow(new Object[]{
+                    p.getPaymentId(),
+                    p.getBookingId(),
+                    p.getId(),
+                    String.format("%.2f", p.getAmount()),
+                    p.getPaymentDate(),
+                    p.getMethod()
+                });
+            }
         }
 
-        double total = managerService.getTotalRevenue(list);
-        lblRevenueTotal.setText(String.format("Total Registrations: %d   |   Total Revenue: RM %.2f", list.size(), total));
-    } catch (Exception ex) {
-        JOptionPane.showMessageDialog(this, ex.getMessage());
+        double total = managerService.getTotalRevenue(filtered);
+        lblRevenueTotal.setText(String.format(
+            "Total Registrations: %d   |   Total Revenue: RM %.2f",
+            filtered.size(), total
+        ));
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
     }
-}
-    
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -191,6 +208,12 @@ public class ManagerDashboard extends javax.swing.JFrame {
         tblRevenue = new javax.swing.JTable();
         lblRevenueTotal = new javax.swing.JLabel();
         btnRevenueReset = new javax.swing.JButton();
+        cbRevYear = new javax.swing.JComboBox<>();
+        cbRevMonth = new javax.swing.JComboBox<>();
+        jLabel6 = new javax.swing.JLabel();
+        jLabel7 = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
+        cbRevMethod = new javax.swing.JComboBox<>();
         btnLogout = new javax.swing.JButton();
         lblWelcome = new javax.swing.JLabel();
 
@@ -400,6 +423,18 @@ public class ManagerDashboard extends javax.swing.JFrame {
         btnRevenueReset.setText("Reset");
         btnRevenueReset.addActionListener(this::btnRevenueResetActionPerformed);
 
+        cbRevYear.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "2025", "2026" }));
+
+        cbRevMonth.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12" }));
+
+        jLabel6.setText("Year:");
+
+        jLabel7.setText("Month:");
+
+        jLabel8.setText("Method:");
+
+        cbRevMethod.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Cash", "Card", "Transfer" }));
+
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
@@ -407,19 +442,32 @@ public class ManagerDashboard extends javax.swing.JFrame {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(19, 19, 19)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 818, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtRevenueSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(29, 29, 29)
-                        .addComponent(btnRevenueSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnRevenueReset, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGap(6, 6, 6)
-                        .addComponent(lblRevenueTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 552, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addComponent(lblRevenueTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 552, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel3Layout.createSequentialGroup()
+                            .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(txtRevenueSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(30, 30, 30)
+                            .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(cbRevYear, javax.swing.GroupLayout.PREFERRED_SIZE, 72, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                            .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(cbRevMonth, javax.swing.GroupLayout.PREFERRED_SIZE, 81, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(18, 18, 18)
+                            .addComponent(jLabel8)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(cbRevMethod, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 818, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(63, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(btnRevenueSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnRevenueReset, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(80, 80, 80))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -428,13 +476,20 @@ public class ManagerDashboard extends javax.swing.JFrame {
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel5)
                     .addComponent(txtRevenueSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnRevenueSearch)
-                    .addComponent(btnRevenueReset))
+                    .addComponent(cbRevYear, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cbRevMonth, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel6)
+                    .addComponent(jLabel7)
+                    .addComponent(jLabel8)
+                    .addComponent(cbRevMethod, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnRevenueSearch))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 9, Short.MAX_VALUE)
+                .addComponent(btnRevenueReset)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 299, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 262, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lblRevenueTotal)
-                .addContainerGap(29, Short.MAX_VALUE))
+                .addGap(40, 40, 40))
         );
 
         tabMain.addTab("Revenue Report", jPanel3);
@@ -450,14 +505,14 @@ public class ManagerDashboard extends javax.swing.JFrame {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(tabMain)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(53, 53, 53))
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(lblWelcome, javax.swing.GroupLayout.PREFERRED_SIZE, 427, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(64, 64, 64))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -466,9 +521,9 @@ public class ManagerDashboard extends javax.swing.JFrame {
                 .addComponent(lblWelcome)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(tabMain, javax.swing.GroupLayout.PREFERRED_SIZE, 443, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnLogout)
-                .addContainerGap(18, Short.MAX_VALUE))
+                .addContainerGap(24, Short.MAX_VALUE))
         );
 
         pack();
@@ -535,7 +590,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
 
     private void btnRevenueSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRevenueSearchActionPerformed
         // TODO add your handling code here:
-        loadRevenueReport(txtRevenueSearch.getText());
+        loadFilteredRevenue();
     }//GEN-LAST:event_btnRevenueSearchActionPerformed
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
@@ -553,7 +608,10 @@ public class ManagerDashboard extends javax.swing.JFrame {
     private void btnRevenueResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRevenueResetActionPerformed
         // TODO add your handling code here:
         txtRevenueSearch.setText("");
-        loadRevenueReport("");
+        cbRevYear.setSelectedIndex(0);
+        cbRevMonth.setSelectedIndex(0);
+        cbRevMethod.setSelectedIndex(0);
+        loadFilteredRevenue();
     }//GEN-LAST:event_btnRevenueResetActionPerformed
 
 
@@ -568,12 +626,18 @@ public class ManagerDashboard extends javax.swing.JFrame {
     private javax.swing.JButton btnRevenueSearch;
     private javax.swing.JButton btnStaffFilter;
     private javax.swing.JButton btnStaffReset;
+    private javax.swing.JComboBox<String> cbRevMethod;
+    private javax.swing.JComboBox<String> cbRevMonth;
+    private javax.swing.JComboBox<String> cbRevYear;
     private javax.swing.JComboBox<String> cbStaffRole;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;

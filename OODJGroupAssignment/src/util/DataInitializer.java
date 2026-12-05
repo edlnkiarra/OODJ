@@ -51,11 +51,18 @@ public class DataInitializer {
 
     // format: PaymentID|BookingID|StudentID|Amount|Date|Method
     private static final List<String> DEFAULT_PAYMENTS = Arrays.asList(
-        "P001|B001|S001|150.0|2026-11-01|Cash",
-        "P002|B002|S002|200.0|2026-11-02|Card",
-        "P003|B003|S003|175.0|2026-11-03|Transfer",
-        "P004|B004|S004|220.0|2026-11-04|Cash",
-        "P005|B005|S005|180.0|2026-11-05|Card"
+        "P001|B001|S001|150.0|2025-03-10|Cash",
+        "P002|B002|S002|200.0|2025-07-15|Card",
+        "P003|B003|S003|175.0|2025-11-20|Transfer",
+        "P004|B004|S004|220.0|2026-01-08|Card",
+        "P005|B005|S005|180.0|2026-02-14|Transfer",
+        "P006|B006|S001|150.0|2026-05-19|Cash",
+        "P007|B007|S002|200.0|2026-08-22|Transfer",
+        "P008|B008|S003|175.0|2026-10-05|Card",
+        "P009|B009|S004|220.0|2026-11-01|Cash",
+        "P010|B010|S005|180.0|2026-11-12|Card",
+        "P011|B011|S001|150.0|2026-11-25|Transfer",
+        "P012|B012|S002|200.0|2026-12-03|Cash"
     );
     
     // ClassID|InstructorID|Discipline|Schedule|Capacity|Fee|Status
