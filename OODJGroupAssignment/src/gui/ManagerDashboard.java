@@ -20,7 +20,8 @@ public class ManagerDashboard extends javax.swing.JFrame {
     // *****
     public ManagerDashboard(Manager manager) {
         initComponents();
-        setTitle(manager.getEmail());
+        setTitle("SDAMS - Manager Dashboard ("+manager.getEmail()+")");
+        lblWelcome.setText("Welcome, "+ manager.getName()+ " | Role: Manager");
         
         loadAdmins(managerService.getAll());
         loadStaffReport();
@@ -110,6 +111,17 @@ public class ManagerDashboard extends javax.swing.JFrame {
             }
 
             lblStaffTotal.setText("Total Staff: " + list.size());
+            int mgr = managerService.countRole(list, Role.MANAGER);
+            int adm = managerService.countRole(list, Role.ADMINISTRATOR);
+            int ins = managerService.countRole(list, Role.INSTRUCTOR);
+            int fac = managerService.countRole(list, Role.FACILITIES_OFFICER);
+            int att = managerService.countRole(list, Role.ATTENDANCE_OFFICER);
+
+            lblStaffTotal.setText(String.format(
+                "Total: %d  (Manager: %d, Admin: %d, Instructor: %d, Facilities: %d, Attendance: %d)",
+                list.size(), mgr, adm, ins, fac, att
+            ));
+            
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
@@ -134,7 +146,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
         }
 
         double total = managerService.getTotalRevenue(list);
-        lblRevenueTotal.setText("Total Revenue: RM " + total);
+        lblRevenueTotal.setText(String.format("Total Registrations: %d   |   Total Revenue: RM %.2f", list.size(), total));
     } catch (Exception ex) {
         JOptionPane.showMessageDialog(this, ex.getMessage());
     }
@@ -170,6 +182,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
         jScrollPane2 = new javax.swing.JScrollPane();
         tblStaff = new javax.swing.JTable();
         lblStaffTotal = new javax.swing.JLabel();
+        btnStaffReset = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
         txtRevenueSearch = new javax.swing.JTextField();
@@ -177,7 +190,9 @@ public class ManagerDashboard extends javax.swing.JFrame {
         jScrollPane3 = new javax.swing.JScrollPane();
         tblRevenue = new javax.swing.JTable();
         lblRevenueTotal = new javax.swing.JLabel();
+        btnRevenueReset = new javax.swing.JButton();
         btnLogout = new javax.swing.JButton();
+        lblWelcome = new javax.swing.JLabel();
 
         jLabel2.setText("jLabel2");
 
@@ -263,14 +278,14 @@ public class ManagerDashboard extends javax.swing.JFrame {
                     .addComponent(btnAdminAdd)
                     .addComponent(btnAdminUpdate)
                     .addComponent(btnAdminDelete))
-                .addContainerGap(48, Short.MAX_VALUE))
+                .addContainerGap(42, Short.MAX_VALUE))
         );
 
         tabMain.addTab("Manage Administrator", jPanel1);
 
         jLabel3.setText("Role:");
 
-        cbStaffRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Manager", "Administrator", "Instructor", "Facilities Officer", "Attendance Officer", " " }));
+        cbStaffRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Manager", "Administrator", "Instructor", "Facilities Officer", "Attendance Officer" }));
 
         jLabel4.setText("Name:");
 
@@ -289,7 +304,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, true, true
+                false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -300,6 +315,9 @@ public class ManagerDashboard extends javax.swing.JFrame {
 
         lblStaffTotal.setText(" ");
 
+        btnStaffReset.setText("Reset");
+        btnStaffReset.addActionListener(this::btnStaffResetActionPerformed);
+
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
@@ -307,7 +325,6 @@ public class ManagerDashboard extends javax.swing.JFrame {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(29, 29, 29)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 829, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addGroup(jPanel2Layout.createSequentialGroup()
@@ -319,11 +336,14 @@ public class ManagerDashboard extends javax.swing.JFrame {
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addComponent(cbStaffRole, javax.swing.GroupLayout.PREFERRED_SIZE, 149, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGap(28, 28, 28)
-                        .addComponent(btnStaffFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(btnStaffFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnStaffReset, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 841, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGap(6, 6, 6)
-                        .addComponent(lblStaffTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 165, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(42, Short.MAX_VALUE))
+                        .addComponent(lblStaffTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 684, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(30, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -336,12 +356,13 @@ public class ManagerDashboard extends javax.swing.JFrame {
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel4)
                     .addComponent(txtStaffName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnStaffFilter))
+                    .addComponent(btnStaffFilter)
+                    .addComponent(btnStaffReset))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 295, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lblStaffTotal)
-                .addContainerGap(16, Short.MAX_VALUE))
+                .addContainerGap(10, Short.MAX_VALUE))
         );
 
         tabMain.addTab("Staff Report", jPanel2);
@@ -365,7 +386,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, true, false, false, false
+                false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -375,6 +396,9 @@ public class ManagerDashboard extends javax.swing.JFrame {
         jScrollPane3.setViewportView(tblRevenue);
 
         lblRevenueTotal.setText("Total Revenue: RM 0.0");
+
+        btnRevenueReset.setText("Reset");
+        btnRevenueReset.addActionListener(this::btnRevenueResetActionPerformed);
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -389,10 +413,12 @@ public class ManagerDashboard extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(txtRevenueSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(29, 29, 29)
-                        .addComponent(btnRevenueSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(btnRevenueSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnRevenueReset, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addGap(6, 6, 6)
-                        .addComponent(lblRevenueTotal)))
+                        .addComponent(lblRevenueTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 552, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(63, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
@@ -402,18 +428,22 @@ public class ManagerDashboard extends javax.swing.JFrame {
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel5)
                     .addComponent(txtRevenueSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnRevenueSearch))
+                    .addComponent(btnRevenueSearch)
+                    .addComponent(btnRevenueReset))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 299, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(lblRevenueTotal)
-                .addContainerGap(35, Short.MAX_VALUE))
+                .addContainerGap(29, Short.MAX_VALUE))
         );
 
         tabMain.addTab("Revenue Report", jPanel3);
 
         btnLogout.setText("Logout");
         btnLogout.addActionListener(this::btnLogoutActionPerformed);
+
+        lblWelcome.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblWelcome.setText("Manager Dashboard");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -423,15 +453,22 @@ public class ManagerDashboard extends javax.swing.JFrame {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(68, 68, 68))
+                .addGap(53, 53, 53))
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblWelcome, javax.swing.GroupLayout.PREFERRED_SIZE, 427, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(tabMain, javax.swing.GroupLayout.PREFERRED_SIZE, 449, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap()
+                .addComponent(lblWelcome)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(tabMain, javax.swing.GroupLayout.PREFERRED_SIZE, 443, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnLogout)
-                .addGap(0, 22, Short.MAX_VALUE))
+                .addContainerGap(18, Short.MAX_VALUE))
         );
 
         pack();
@@ -506,6 +543,19 @@ public class ManagerDashboard extends javax.swing.JFrame {
         logout();
     }//GEN-LAST:event_btnLogoutActionPerformed
 
+    private void btnStaffResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStaffResetActionPerformed
+        // TODO add your handling code here:
+        cbStaffRole.setSelectedIndex(0);
+        txtStaffName.setText("");
+        loadStaffReport();
+    }//GEN-LAST:event_btnStaffResetActionPerformed
+
+    private void btnRevenueResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRevenueResetActionPerformed
+        // TODO add your handling code here:
+        txtRevenueSearch.setText("");
+        loadRevenueReport("");
+    }//GEN-LAST:event_btnRevenueResetActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAdminAdd;
@@ -514,8 +564,10 @@ public class ManagerDashboard extends javax.swing.JFrame {
     private javax.swing.JButton btnAdminSearch;
     private javax.swing.JButton btnAdminUpdate;
     private javax.swing.JButton btnLogout;
+    private javax.swing.JButton btnRevenueReset;
     private javax.swing.JButton btnRevenueSearch;
     private javax.swing.JButton btnStaffFilter;
+    private javax.swing.JButton btnStaffReset;
     private javax.swing.JComboBox<String> cbStaffRole;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
@@ -530,6 +582,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JLabel lblRevenueTotal;
     private javax.swing.JLabel lblStaffTotal;
+    private javax.swing.JLabel lblWelcome;
     private javax.swing.JTabbedPane tabMain;
     private javax.swing.JTable tblAdmin;
     private javax.swing.JTable tblRevenue;
