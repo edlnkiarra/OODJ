@@ -126,6 +126,8 @@ public class LoginFrame extends javax.swing.JFrame {
         new ManagerDashboard((Manager) user).setVisible(true);
     } else if (user.getRole() == Role.ADMINISTRATOR) {
         new AdministratorDashboard((Administrator) user).setVisible(true);
+    } else if (user.getRole() == Role.INSTRUCTOR) {
+        new InstructorDashboard((Instructor) user).setVisible(true);
     } else if (user.getRole() == Role.ATTENDANCE_OFFICER) {
         new AttendanceDashboard().setVisible(true);
     } else if (user.getRole() == Role.STUDENT) {                  // <-- new
