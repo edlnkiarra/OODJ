@@ -51,18 +51,36 @@ public class DataInitializer {
 
     // format: PaymentID|BookingID|StudentID|Amount|Date|Method
     private static final List<String> DEFAULT_PAYMENTS = Arrays.asList(
-        "P001|B001|S001|150.0|2025-03-10|Cash",
-        "P002|B002|S002|200.0|2025-07-15|Card",
-        "P003|B003|S003|175.0|2025-11-20|Transfer",
-        "P004|B004|S004|220.0|2026-01-08|Card",
-        "P005|B005|S005|180.0|2026-02-14|Transfer",
-        "P006|B006|S001|150.0|2026-05-19|Cash",
-        "P007|B007|S002|200.0|2026-08-22|Transfer",
-        "P008|B008|S003|175.0|2026-10-05|Card",
-        "P009|B009|S004|220.0|2026-11-01|Cash",
-        "P010|B010|S005|180.0|2026-11-12|Card",
-        "P011|B011|S001|150.0|2026-11-25|Transfer",
-        "P012|B012|S002|200.0|2026-12-03|Cash"
+        "P001|B001|S001|150.0|2025-01-12|Cash",
+        "P002|B002|S002|200.0|2025-02-18|Card",
+        "P003|B003|S003|175.0|2025-03-10|Transfer",
+        "P004|B004|S004|220.0|2025-04-22|Card",
+        "P005|B005|S005|180.0|2025-05-14|Cash",
+        "P006|B006|S001|150.0|2025-06-19|Transfer",
+        "P007|B007|S002|200.0|2025-07-15|Card",
+        "P008|B008|S003|175.0|2025-08-25|Cash",
+        "P009|B009|S004|220.0|2025-09-09|Transfer",
+        "P010|B010|S005|180.0|2025-10-17|Card",
+        "P011|B011|S001|150.0|2025-11-20|Transfer",
+        "P012|B012|S002|200.0|2025-12-11|Cash",
+        "P013|B013|S003|175.0|2026-01-08|Card",
+        "P014|B014|S004|220.0|2026-01-24|Transfer",
+        "P015|B015|S005|180.0|2026-02-14|Transfer",
+        "P016|B016|S001|150.0|2026-02-27|Cash",
+        "P017|B017|S002|200.0|2026-03-15|Card",
+        "P018|B018|S003|175.0|2026-04-06|Cash",
+        "P019|B019|S004|220.0|2026-04-28|Card",
+        "P020|B020|S005|180.0|2026-05-19|Transfer",
+        "P021|B021|S001|150.0|2026-06-10|Cash",
+        "P022|B022|S002|200.0|2026-07-21|Transfer",
+        "P023|B023|S003|175.0|2026-08-22|Card",
+        "P024|B024|S004|220.0|2026-09-14|Cash",
+        "P025|B025|S005|180.0|2026-10-05|Card",
+        "P026|B026|S001|150.0|2026-10-29|Transfer",
+        "P027|B027|S002|200.0|2026-11-01|Cash",
+        "P028|B028|S003|175.0|2026-11-18|Card",
+        "P029|B029|S004|220.0|2026-12-03|Transfer",
+        "P030|B030|S005|180.0|2026-12-06|Cash"
     );
     
     // ClassID|InstructorID|Discipline|Schedule|Capacity|Fee|Status
@@ -128,12 +146,37 @@ public class DataInitializer {
     
     // format: BookingID|StudentID|ClassID|BookingDate|Status
     private static final List<String> DEFAULT_BOOKINGS = Arrays.asList(
-        "B001|S001|C001|2026-11-25|BOOKED",
-        "B002|S002|C001|2026-11-25|BOOKED",
-        "B003|S003|C001|2026-11-25|CANCELLED",
-        "B004|S004|C001|2026-11-25|BOOKED",
-        "B005|S005|C002|2026-11-26|BOOKED"
-    );
+            "B001|S001|C001|2025-01-05|BOOKED",
+            "B002|S002|C002|2025-02-10|BOOKED",
+            "B003|S003|C003|2025-03-03|BOOKED",
+            "B004|S004|C004|2025-04-15|BOOKED",
+            "B005|S005|C005|2025-05-07|BOOKED",
+            "B006|S001|C001|2025-06-12|BOOKED",
+            "B007|S002|C002|2025-07-08|BOOKED",
+            "B008|S003|C003|2025-08-19|CANCELLED",
+            "B009|S004|C004|2025-09-02|BOOKED",
+            "B010|S005|C005|2025-10-10|BOOKED",
+            "B011|S001|C001|2025-11-14|BOOKED",
+            "B012|S002|C002|2025-12-04|BOOKED",
+            "B013|S003|C003|2026-01-03|BOOKED",
+            "B014|S004|C004|2026-01-18|BOOKED",
+            "B015|S005|C005|2026-02-09|BOOKED",
+            "B016|S001|C001|2026-02-20|BOOKED",
+            "B017|S002|C002|2026-03-10|BOOKED",
+            "B018|S003|C003|2026-04-02|CANCELLED",
+            "B019|S004|C004|2026-04-21|BOOKED",
+            "B020|S005|C005|2026-05-12|BOOKED",
+            "B021|S001|C001|2026-06-05|BOOKED",
+            "B022|S002|C002|2026-07-15|BOOKED",
+            "B023|S003|C003|2026-08-17|BOOKED",
+            "B024|S004|C004|2026-09-08|BOOKED",
+            "B025|S005|C005|2026-10-01|BOOKED",
+            "B026|S001|C001|2026-10-22|BOOKED",
+            "B027|S002|C002|2026-10-28|BOOKED",
+            "B028|S003|C003|2026-11-12|CANCELLED",
+            "B029|S004|C004|2026-11-28|BOOKED",
+            "B030|S005|C005|2026-12-02|BOOKED"
+        );
     
     // format: EquipmentID|Name|Category|Quantity|Condition
     private static final List<String> DEFAULT_EQUIPMENT = Arrays.asList(
