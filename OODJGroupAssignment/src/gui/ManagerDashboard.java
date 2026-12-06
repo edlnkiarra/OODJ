@@ -44,21 +44,26 @@ public class ManagerDashboard extends javax.swing.JFrame {
     
     // ** id == null berarti Add, selain itu Update. old = isi awal kotak input
     private void saveAdmin(String id, String[] old) {
-        String name = JOptionPane.showInputDialog(this, "Name:", old[0]);
-        if (name == null) return;                 // null = user menekan Cancel
-        String email = JOptionPane.showInputDialog(this, "Email:", old[1]);
-        if (email == null) return;
-        String password = JOptionPane.showInputDialog(this, "Password:", old[2]);
-        if (password == null) return;
-        String salary = JOptionPane.showInputDialog(this, "Salary:", old[3]);
-        if (salary == null) return;
+        javax.swing.JTextField name = new javax.swing.JTextField(old[0]);
+        javax.swing.JTextField email = new javax.swing.JTextField(old[1]);
+        javax.swing.JTextField password = new javax.swing.JTextField(old[2]);
+        javax.swing.JTextField salary = new javax.swing.JTextField(old[3]);
+
+        Object[] form = {"Name:", name, "Email:", email, "Password:", password, "Salary:", salary};
+
+        String title = (id == null) ? "Add Administrator" : "Update Administrator (" + id + ")";
+        int answer = JOptionPane.showConfirmDialog(this, form, title,
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (answer != JOptionPane.OK_OPTION) {
+            return;
+        }
 
         try {
-            double sal = Double.parseDouble(salary.trim());
+            double sal = Double.parseDouble(salary.getText().trim());
             if (id == null) {
-                managerService.add(name, email, password, sal);
+                managerService.add(name.getText(), email.getText(), password.getText(), sal);
             } else {
-                managerService.update(id, name, email, password, sal);
+                managerService.update(id, name.getText(), email.getText(), password.getText(), sal);
             }
             loadAdmins(managerService.getAll());
         } catch (NumberFormatException ex) {
@@ -560,7 +565,8 @@ public class ManagerDashboard extends javax.swing.JFrame {
             return;
         }
         String id = tblAdmin.getValueAt(row, 0).toString();   // kolom 0 = ID
-        int answer = JOptionPane.showConfirmDialog(this, "Delete " + id + "?");
+        int answer = JOptionPane.showConfirmDialog(this, "Delete " + id + "?",
+        "Confirm Delete", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
         if (answer == JOptionPane.YES_OPTION) {
             try {
                 managerService.delete(id);

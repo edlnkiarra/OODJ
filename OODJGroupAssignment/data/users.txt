@@ -7,7 +7,7 @@ A001|Chloe Bennett|chloe@sda.com|1234|ADMINISTRATOR|3500.0
 A002|Daniel Hayes|daniel@sda.com|1234|ADMINISTRATOR|3600.0
 A003|Evelyn Brooks|evelyn@sda.com|1234|ADMINISTRATOR|3400.0
 A004|Felix Kho|felix@sda.com|1234|ADMINISTRATOR|3550.0
-A005|Grace Lin|grace@sda.com|1234|ADMINISTRATOR|3500.0
+A005|Grace Lin|grace@sda.com|1234|ADMINISTRATOR|2500.0
 I001|Kenji Sato|kenji@sda.com|1234|INSTRUCTOR|4200.0|Karate|4.8
 I002|Liam OConnor|liam@sda.com|1234|INSTRUCTOR|4100.0|Judo|4.6
 I003|Maya Lin|maya@sda.com|1234|INSTRUCTOR|4300.0|Taekwondo|4.9
