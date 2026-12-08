@@ -17,11 +17,11 @@ import model.*;
 import service.FacilitiesService;
 public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FacilitiesOfficerDashboard.class.getName());
     private FacilitiesService service;
 
     /**
      * Opened from LoginFrame for the logged in facilities officer
+     * @param officer the logged in facilities officer
      */
     public FacilitiesOfficerDashboard(FacilitiesOfficer officer) {
         this();
