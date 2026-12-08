@@ -5,6 +5,7 @@ import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 import model.*;
 import service.StudentService;
+import java.util.List;
 
 public class StudentDashboard extends javax.swing.JFrame {
     
@@ -21,14 +22,6 @@ public class StudentDashboard extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE); // closing this window must not close the whole program
         setLocationRelativeTo(null);
 
-        // buttons that the designer has not connected yet
-        // (if you double-click one of these buttons in the designer, delete its line here)
-        btnShowAll.addActionListener(this::btnShowAllActionPerformed);
-        btnReschedule.addActionListener(this::btnRescheduleActionPerformed);
-        btnCancel.addActionListener(this::btnCancelActionPerformed);
-        btnPay.addActionListener(this::btnPayActionPerformed);
-        btnClear.addActionListener(this::btnClearActionPerformed);
-        btnRate.addActionListener(this::btnRateActionPerformed);
 
         // the user must not be able to type inside the tables
         makeReadOnly(tblClasses);
@@ -39,6 +32,7 @@ public class StudentDashboard extends javax.swing.JFrame {
         makeReadOnly(tblSummary);
 
         refreshAll();
+        showCancellationNotice(); 
     }
    /**
      * This method is called from within the constructor to initialize the form.
@@ -560,6 +554,25 @@ public class StudentDashboard extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnLogoutActionPerformed
 
+    // tell the student about bookings the instructor cancelled (only once)
+    private void showCancellationNotice(){
+        List<Booking> cancelled = service.getNewCancelledBookings();
+        if (cancelled.isEmpty()){
+            return;
+        }
+        String message = "The instructor cancelled the class for these booking(s):\n\n";
+        for (Booking b : cancelled){
+            TrainingClass c = service.findClass(b.getClassId());
+            message += "- " + c.getDiscipline() + " (" + c.getSchedule() + ")";
+            if (service.isPaid(b.getBookingId())){
+                message += " - you already paid for this";
+            }
+            message += "\n";
+        }
+        JOptionPane.showMessageDialog(this, message, "Class Cancelled", JOptionPane.WARNING_MESSAGE);
+        service.markCancellationsSeen(cancelled);
+    }
+    
     // ================= small helpers =================
 
     // table where the user cannot edit the cells

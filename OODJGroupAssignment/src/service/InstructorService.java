@@ -11,12 +11,14 @@ import java.util.List;
 import model.FacilityIssue;
 import model.Rating;
 import model.TrainingClass;
+import model.Booking;
 
 public class InstructorService {
 
     public static final String CLASSES_FILE = "data/classes.txt";
     public static final String ISSUES_FILE = "data/facility_issues.txt";
     public static final String RATINGS_FILE = "data/ratings.txt";
+    public static final String BOOKINGS_FILE = "data/bookings.txt";
 
     private static final DateTimeFormatter SCHEDULE_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -172,8 +174,36 @@ public class InstructorService {
     }
 
     //**
-    // cancel
-    public void cancelClass(String classId, String instructorId){
+    
+    // when a class is cancelled, cancel every active booking of that class too
+    // returns how many bookings were cancelled
+    private int cancelBookingsOfClass(String classId){
+        // nobody has booked anything yet, so there is nothing to cancel
+        if (!Files.exists(Paths.get(BOOKINGS_FILE))){
+            return 0;
+        }
+        int count = 0;
+        List<String> lines = readLines(BOOKINGS_FILE);
+        for (int i = 0; i < lines.size(); i++){
+            String[] p = lines.get(i).split("\\|");
+            if (p.length < 5){
+                continue;
+            }
+            Booking b = new Booking(p[0], p[1], p[2], p[3], p[4]);
+            if (b.getClassId().equals(classId) && b.getStatus().equals("BOOKED")){
+                b.setStatus("CANCELLED");
+                lines.set(i, b.toFileString());
+                count++;
+            }
+        }
+        if (count > 0){
+            writeLines(BOOKINGS_FILE, lines);
+        }
+        return count;
+    }
+    
+    // cancel - also cancels the bookings of that class
+    public int cancelClass(String classId, String instructorId){
         List<String> lines = readLines(CLASSES_FILE);
         for (int i = 0; i < lines.size(); i++){
             TrainingClass c = parseClass(lines.get(i));
@@ -184,7 +214,7 @@ public class InstructorService {
                 c.setStatus("CANCELLED");
                 lines.set(i, c.toFileString());
                 writeLines(CLASSES_FILE, lines);
-                return;
+                return cancelBookingsOfClass(classId);   // <-- new
             }
         }
         throw new IllegalArgumentException("Class not found.");

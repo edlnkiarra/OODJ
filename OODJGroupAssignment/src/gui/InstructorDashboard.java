@@ -246,7 +246,24 @@ public class InstructorDashboard extends javax.swing.JFrame {
             try{service.updateClass(id,instructor.getId(),d.getText(),s.getText(),Integer.parseInt(c.getText()),Double.parseDouble(f.getText()));loadClasses("");}
             catch(Exception ex){error(ex);}
     }
-    private void cancelClass(){int r=selected(tblClasses);if(r<0){warn();return;} if(JOptionPane.showConfirmDialog(this,"Cancel selected class?","Confirm",JOptionPane.YES_NO_OPTION)==0)try{service.cancelClass(String.valueOf(classModel.getValueAt(r,0)),instructor.getId());loadClasses("");}catch(Exception ex){error(ex);} }
+    private void cancelClass(){ 
+        int r = selected(tblClasses);
+        if (r < 0){
+            warn();
+            return;
+        }
+        if (JOptionPane.showConfirmDialog(this,
+                "Cancel selected class? Students who booked it will have their bookings cancelled too.",
+                "Confirm", JOptionPane.YES_NO_OPTION) == 0){
+            try{
+                int count = service.cancelClass(String.valueOf(classModel.getValueAt(r, 0)), instructor.getId());
+                loadClasses("");
+                JOptionPane.showMessageDialog(this, "Class cancelled. " + count + " booking(s) cancelled.");
+            } catch (Exception ex){
+                error(ex);
+            }
+        }
+    }
     private void addIssue(){JTextField loc=new JTextField(), desc=new JTextField();Object[] f={"Location / Item",loc,"Description",desc};if(JOptionPane.showConfirmDialog(this,f,"Report Facility Problem",JOptionPane.OK_CANCEL_OPTION)==JOptionPane.OK_OPTION)try{service.addIssue(instructor.getId(),loc.getText(),desc.getText());loadIssues("");}catch(Exception ex){error(ex);} }
     private void updateIssue(){int r=selected(tblIssues);if(r<0){warn();return;}String id=String.valueOf(issueModel.getValueAt(r,0));if(!"PENDING".equals(String.valueOf(issueModel.getValueAt(r,3)))){JOptionPane.showMessageDialog(this,"Only PENDING issues can be edited. Facilities Officer manages issue status.");return;}JTextField loc=new JTextField(String.valueOf(issueModel.getValueAt(r,1))),desc=new JTextField(String.valueOf(issueModel.getValueAt(r,2)));Object[] f={"Location / Item",loc,"Description",desc};if(JOptionPane.showConfirmDialog(this,f,"Update Facility Problem",JOptionPane.OK_CANCEL_OPTION)==JOptionPane.OK_OPTION)try{service.updateIssue(id,instructor.getId(),loc.getText(),desc.getText());loadIssues("");}catch(Exception ex){error(ex);} }
     private void deleteIssue(){int r=selected(tblIssues);if(r<0){warn();return;}if(JOptionPane.showConfirmDialog(this,"Delete selected issue?","Confirm",JOptionPane.YES_NO_OPTION)==0)try{service.deleteIssue(String.valueOf(issueModel.getValueAt(r,0)),instructor.getId());loadIssues("");}catch(Exception ex){error(ex);} }
