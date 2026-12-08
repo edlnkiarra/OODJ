@@ -12,8 +12,6 @@ import model.FacilityIssue;
 import model.Rating;
 import model.TrainingClass;
 
-// All services used by the Instructor role:
-// 1. Manage Class Schedule  2. Issue Facility Problem  3. View Instructor Rating
 public class InstructorService {
 
     public static final String CLASSES_FILE = "data/classes.txt";
@@ -23,7 +21,7 @@ public class InstructorService {
     private static final DateTimeFormatter SCHEDULE_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    // ================= shared helpers =================
+    // helpers 
 
     private List<String> readLines(String file){
         try{
@@ -41,7 +39,7 @@ public class InstructorService {
         }
     }
 
-    // ================= 1. Manage Class Schedule =================
+    // 1. Manage Class Schedule 
 
     // ClassID|InstructorID|Discipline|Schedule|Capacity|Fee|Status
     private TrainingClass parseClass(String line){
@@ -64,7 +62,7 @@ public class InstructorService {
         return list;
     }
 
-    // view - only the classes of this instructor
+    // view classes
     public List<TrainingClass> getClassesByInstructor(String instructorId){
         List<TrainingClass> list = new ArrayList<>();
         for (TrainingClass c : getAllClasses()){
@@ -75,7 +73,7 @@ public class InstructorService {
         return list;
     }
 
-    // search by class ID, discipline, schedule or status
+    // search classes (by class ID, discipline, schedule or status)
     public List<TrainingClass> searchClasses(String instructorId, String keyword){
         String k = keyword.toLowerCase().trim();
         List<TrainingClass> result = new ArrayList<>();
@@ -90,7 +88,7 @@ public class InstructorService {
         return result;
     }
 
-    // next ID (highest number + 1), counts every instructor's classes
+    // next ID (highest number + 1)
     private String generateClassId(){
         int max = 0;
         for (TrainingClass c : getAllClasses()){
@@ -173,7 +171,8 @@ public class InstructorService {
         throw new IllegalArgumentException("Class not found.");
     }
 
-    // cancel - status becomes CANCELLED (record is kept for booking history)
+    //**
+    // cancel
     public void cancelClass(String classId, String instructorId){
         List<String> lines = readLines(CLASSES_FILE);
         for (int i = 0; i < lines.size(); i++){
@@ -191,7 +190,7 @@ public class InstructorService {
         throw new IllegalArgumentException("Class not found.");
     }
 
-    // ================= 2. Issue Facility Problem =================
+    // 2. Issue Facility Problem 
 
     // IssueID|InstructorID|LocationOrItem|Description|Status|ReportedDate
     private FacilityIssue parseIssue(String line){
@@ -346,12 +345,12 @@ public class InstructorService {
         }
         return result;
     }
-
+    
     // overall average score (0 if there is no rating yet)
     public double getAverageRating(String instructorId){
         List<Rating> list = getRatingsByInstructor(instructorId);
         if (list.isEmpty()){
-            return 0;
+            return 0;   
         }
         double total = 0;
         for (Rating r : list){
