@@ -196,6 +196,7 @@ public class InstructorService {
                 count++;
             }
         }
+        
         if (count > 0){
             writeLines(BOOKINGS_FILE, lines);
         }

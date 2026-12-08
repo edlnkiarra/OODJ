@@ -448,7 +448,7 @@ public class StudentService{
         return rows;
     }
     
-        // ================= class cancelled by the instructor =================
+    // ================= class cancelled by the instructor =================
 
     // bookings of this student that were cancelled because the instructor cancelled the class
     public List<Booking> getBookingsCancelledByInstructor(){
