@@ -36,3 +36,5 @@
 2026-12-09 16:06:23|A004|Felix Kho|LOGIN|-|Logged in
 2026-12-09 16:06:54|A004|Felix Kho|LOGOUT|-|Closed the window
 2026-12-09 16:07:25|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-09 22:46:03|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-09 22:56:36|A001|Chloe Bennett|LOGOUT|-|Closed the window
