@@ -15,6 +15,7 @@ public class StudentService{
     private static final String RATINGS_FILE = "data/ratings.txt";
     private static final String ATTENDANCE_FILE = "data/attendance.txt";
     private static final String USERS_FILE = "data/users.txt";
+    private static final String SEEN_FILE = "data/seen_cancellations.txt";   // studentId|bookingId
 
     // status words used in the files (change here if the group uses other words)
     private static final String BOOKED = "BOOKED";
@@ -445,5 +446,52 @@ public class StudentService{
                 String.format("%.1f", average), String.valueOf(count)});
         }
         return rows;
+    }
+    
+    // ================= class cancelled by the instructor =================
+
+    // bookings of this student that were cancelled because the instructor cancelled the class
+    public List<Booking> getBookingsCancelledByInstructor(){
+        List<Booking> list = new ArrayList<>();
+        for (Booking b : loadBookings()){
+            if (b.getId().equals(student.getId()) && b.getStatus().equals(CANCELLED)){
+                TrainingClass c = findClass(b.getClassId());
+                if (c != null && c.getStatus().equalsIgnoreCase(CANCELLED)){
+                    list.add(b);
+                }
+            }
+        }
+        return list;
+    }
+
+    // check if the student was already told about this booking
+    private boolean isSeen(String bookingId){
+        for (String line : readLines(SEEN_FILE)){
+            String[] p = line.split("\\|");
+            if (p.length >= 2 && p[0].equals(student.getId()) && p[1].equals(bookingId)){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // view - cancelled bookings the student has not been told about yet
+    public List<Booking> getNewCancelledBookings(){
+        List<Booking> list = new ArrayList<>();
+        for (Booking b : getBookingsCancelledByInstructor()){
+            if (!isSeen(b.getBookingId())){
+                list.add(b);
+            }
+        }
+        return list;
+    }
+
+    // remember that the student was told, so the message only appears once
+    public void markCancellationsSeen(List<Booking> bookings){
+        List<String> lines = readLines(SEEN_FILE);
+        for (Booking b : bookings){
+            lines.add(student.getId() + "|" + b.getBookingId());
+        }
+        writeLines(SEEN_FILE, lines);
     }
 }

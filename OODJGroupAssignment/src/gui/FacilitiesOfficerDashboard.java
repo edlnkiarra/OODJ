@@ -3,74 +3,60 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package gui;
+
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Font;
 import java.util.List;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
-import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import model.*;
 import service.FacilitiesService;
+
 public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FacilitiesOfficerDashboard.class.getName());
     private FacilitiesService service;
 
-    /**
-     * Opened from LoginFrame for the logged in facilities officer
-     */
     public FacilitiesOfficerDashboard(FacilitiesOfficer officer) {
-        this();
-        setTitle(officer.getMenu());
-    }
-    /**
-     * Creates new form FacilitiesOfficerDashboard
-     */
-    public FacilitiesOfficerDashboard() {
         initComponents();
         this.service = new FacilitiesService();
         
-        setTitle("SDAMS - Facilities Officer");
-        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE); // closing this window must not close the whole program
+        setTitle("SDAMS - Facilities Officer (" + officer.getEmail() + ")");
+        lblwelcome.setText("Welcome, " + officer.getName());
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE); 
         setLocationRelativeTo(null);
 
-        // ----- fill in what the designer still has as placeholders -----
         jComboBox3.setModel(new DefaultComboBoxModel<>(new String[]{
             "All", FacilitiesService.PENDING, FacilitiesService.IN_PROGRESS, FacilitiesService.RESOLVED}));
         jComboBox5.setModel(new DefaultComboBoxModel<>(new String[]{
             "All", FacilitiesService.IN_STOCK, FacilitiesService.LOW_STOCK, FacilitiesService.OUT_OF_STOCK}));
         jTable2.setModel(new DefaultTableModel(new Object[][]{},
             new String[]{"Equipment ID", "Name", "Category", "Quantity", "Condition", "Stock Status"}));
-        fieldequid.setEditable(false);   // Equipment ID is generated automatically
-        jLabel10.setText("-");            // selected issue
+        fieldequid.setEditable(false);   
+        lblselectissue.setText("-");            
 
-        // ----- buttons that the designer has not connected yet -----
-        // (if you double-click one of these buttons in the designer, delete its line here)
-        jButton2.addActionListener(e -> {          // Manage Equipment - Show All
+        jButton2.addActionListener(e -> {          
             jTextField1.setText("");
             loadEquipment();
         });
-        jButton3.addActionListener(e -> addEquipment());   // Add
-        jButton8.addActionListener(e -> loadIssues());     // Facilities Issue - Search
-        jButton7.addActionListener(e -> {          // Facilities Issue - Show All
+        jButton3.addActionListener(e -> addEquipment());   
+        jButton8.addActionListener(e -> loadIssues());     
+        jButton7.addActionListener(e -> {          
             jTextField5.setText("");
             jComboBox3.setSelectedIndex(0);
             loadIssues();
         });
-        jButton11.addActionListener(e -> loadStock());     // Stock Report - Search
-        jButton10.addActionListener(e -> {         // Stock Report - Show All
+        jButton11.addActionListener(e -> loadStock());     
+        jButton10.addActionListener(e -> {         
             jTextField6.setText("");
             jComboBox5.setSelectedIndex(0);
             loadStock();
         });
-        jComboBox3.addActionListener(e -> loadIssues());   // changing the filter searches straight away
+        jComboBox3.addActionListener(e -> loadIssues());   
         jComboBox5.addActionListener(e -> loadStock());
 
-        // ----- tables -----
         makeReadOnly(equipmenttbl);
         makeReadOnly(jTable1);
         makeReadOnly(jTable2);
@@ -79,7 +65,6 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
         jTable1.getColumnModel().getColumn(4).setCellRenderer(new StatusRenderer()); // Status
         jTable2.getColumnModel().getColumn(5).setCellRenderer(new StatusRenderer()); // Stock Status
 
-        // clicking a row copies it into the fields below the table
         equipmenttbl.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 fillEquipmentForm();
@@ -91,7 +76,6 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
             }
         });
 
-        // switching tabs reloads the data, so new instructor reports show up
         tab.addChangeListener(e -> refreshAll());
 
         refreshAll();
@@ -141,7 +125,7 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
         jLabel8 = new javax.swing.JLabel();
         jLabel9 = new javax.swing.JLabel();
         jComboBox4 = new javax.swing.JComboBox<>();
-        jLabel10 = new javax.swing.JLabel();
+        lblselectissue = new javax.swing.JLabel();
         jButton9 = new javax.swing.JButton();
         stockpanel = new javax.swing.JPanel();
         jLabel11 = new javax.swing.JLabel();
@@ -158,6 +142,7 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
         jLabel15 = new javax.swing.JLabel();
         jLabel16 = new javax.swing.JLabel();
         jButton12 = new javax.swing.JButton();
+        lblwelcome = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -262,7 +247,7 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
                         .addComponent(jButton1)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jButton2)
-                        .addGap(0, 18, Short.MAX_VALUE)))
+                        .addGap(0, 97, Short.MAX_VALUE)))
                 .addGap(20, 20, 20))
         );
         ManagepanelLayout.setVerticalGroup(
@@ -275,8 +260,8 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
                     .addComponent(jButton1)
                     .addComponent(jButton2))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 131, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(4, 4, 4)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel17)
                 .addGap(1, 1, 1)
                 .addGroup(ManagepanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -348,17 +333,17 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
                 .addGroup(issuepanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(issuepanelLayout.createSequentialGroup()
                         .addGroup(issuepanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel8)
+                            .addComponent(jLabel9))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGroup(issuepanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addGroup(issuepanelLayout.createSequentialGroup()
-                                .addComponent(jLabel9)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(lblselectissue, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(292, 292, 292))
+                            .addGroup(issuepanelLayout.createSequentialGroup()
                                 .addComponent(jComboBox4, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(81, 81, 81))
-                            .addGroup(issuepanelLayout.createSequentialGroup()
-                                .addComponent(jLabel8)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(119, 119, 119)
-                        .addComponent(jButton9, javax.swing.GroupLayout.PREFERRED_SIZE, 173, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(jButton9, javax.swing.GroupLayout.PREFERRED_SIZE, 173, javax.swing.GroupLayout.PREFERRED_SIZE))))
                     .addComponent(jScrollPane2)
                     .addGroup(issuepanelLayout.createSequentialGroup()
                         .addComponent(jLabel2)
@@ -368,7 +353,7 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
                         .addComponent(jLabel7)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 33, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 112, Short.MAX_VALUE)
                         .addComponent(jButton8)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jButton7)))
@@ -386,17 +371,17 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
                     .addComponent(jButton8)
                     .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 166, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addGroup(issuepanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                .addGroup(issuepanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(jLabel8)
-                    .addComponent(jLabel10, javax.swing.GroupLayout.DEFAULT_SIZE, 23, Short.MAX_VALUE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                    .addComponent(lblselectissue, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
                 .addGroup(issuepanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel9)
                     .addComponent(jComboBox4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel9)
                     .addComponent(jButton9))
-                .addContainerGap(25, Short.MAX_VALUE))
+                .addContainerGap(37, Short.MAX_VALUE))
         );
 
         tab.addTab("Facilities Issue", issuepanel);
@@ -449,7 +434,7 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
                 .addComponent(jLabel13)
                 .addGap(70, 70, 70)
                 .addComponent(jLabel14)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 52, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 131, Short.MAX_VALUE)
                 .addComponent(jLabel15)
                 .addGap(70, 70, 70)
                 .addComponent(jLabel16)
@@ -458,13 +443,13 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(14, 14, 14)
+                .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel13)
                     .addComponent(jLabel14)
+                    .addComponent(jLabel13)
                     .addComponent(jLabel15)
                     .addComponent(jLabel16))
-                .addContainerGap(22, Short.MAX_VALUE))
+                .addContainerGap(16, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout stockpanelLayout = new javax.swing.GroupLayout(stockpanel);
@@ -502,10 +487,10 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
                     .addComponent(jButton10)
                     .addComponent(jButton11))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 169, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 191, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(38, Short.MAX_VALUE))
         );
 
         tab.addTab("Stock Report", stockpanel);
@@ -513,27 +498,35 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
         jButton12.setText("Log Out");
         jButton12.addActionListener(this::jButton12ActionPerformed);
 
+        lblwelcome.setFont(new java.awt.Font("Helvetica Neue", 1, 14)); // NOI18N
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jButton12, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(50, 50, 50))
+            .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(tab)
                 .addContainerGap())
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jButton12, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(44, 44, 44))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(28, 28, 28)
+                .addComponent(lblwelcome, javax.swing.GroupLayout.PREFERRED_SIZE, 238, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(tab, javax.swing.GroupLayout.PREFERRED_SIZE, 356, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
+                .addGap(13, 13, 13)
+                .addComponent(lblwelcome, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(tab)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jButton12)
-                .addContainerGap(13, Short.MAX_VALUE))
+                .addGap(17, 17, 17))
         );
 
         pack();
@@ -604,7 +597,7 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
     }
 
     private void updateEquipment() {
-        String id = fieldequid.getText();   // Equipment ID
+        String id = fieldequid.getText();   
         if (id.isEmpty()) {
             showError("Please select equipment from the table first.");
             return;
@@ -643,7 +636,6 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
         }
     }
 
-    // copy the clicked row into the fields below the table
     private void fillEquipmentForm() {
         int row = equipmenttbl.getSelectedRow();
         if (row < 0) {
@@ -683,25 +675,21 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
         }
     }
 
-    // show which issue was clicked, and its current status
     private void fillIssueForm() {
         int row = jTable1.getSelectedRow();
         if (row < 0) {
-            jLabel10.setText("-");
+            lblselectissue.setText("-");
             return;
         }
         String id          = jTable1.getValueAt(row, 0).toString();  // Issue ID
-        String location    = jTable1.getValueAt(row, 2).toString();  // Location / Item
+        String location    = jTable1.getValueAt(row, 2).toString();  // Location
         String description = jTable1.getValueAt(row, 3).toString();  // Description
         String status      = jTable1.getValueAt(row, 4).toString();  // Status
 
-        jLabel10.setText(id + " - " + location + " (" + description + ")");
+        lblselectissue.setText(id + " - " + location + " (" + description + ")");
         jComboBox4.setSelectedItem(status);
     }
-
-    // ================= put data into the tables =================
-
-    // reload every table so the screen always matches the files
+    
     private void refreshAll() {
         loadEquipment();
         loadIssues();
@@ -725,7 +713,7 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
             model.addRow(new Object[]{i.getIssueId(), i.getId(),
                 i.getLocationOrItem(), i.getDescription(), i.getStatus(), i.getReportedDate()});
         }
-        jLabel10.setText("-");
+        lblselectissue.setText("-");
     }
 
     private void loadStock() {
@@ -737,24 +725,18 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
             model.addRow(new Object[]{e.getEquipmentId(), e.getName(), e.getCategory(),
                 e.getStockQuantity(), e.getCondition(), service.getStockStatus(e)});
         }
-        // the summary counts what is shown in the table right now
         jLabel13.setText("Equipment Types : " + list.size());
         jLabel14.setText("Total Units : " + service.totalUnits(list));
         jLabel15.setText("Low Stock : " + service.countByStatus(list, FacilitiesService.LOW_STOCK));
         jLabel16.setText("Out of Stock : " + service.countByStatus(list, FacilitiesService.OUT_OF_STOCK));
     }
 
-    // ================= small helpers =================
-
-    // table where the user cannot edit the cells
     private void makeReadOnly(JTable table) {
         table.setDefaultEditor(Object.class, null);
         table.setDefaultEditor(Number.class, null);
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.getTableHeader().setReorderingAllowed(false);
     }
 
-    // the ID is always in the first column, so read it from the selected row
     private String selectedId(JTable table) {
         int row = table.getSelectedRow();
         if (row < 0) {
@@ -773,7 +755,6 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
                                                        boolean hasFocus, int row, int column) {
             Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-            setFont(getFont().deriveFont(Font.BOLD));
             if (!isSelected && value != null) {
                 String v = value.toString();
                 if (v.equalsIgnoreCase(FacilitiesService.OUT_OF_STOCK) || v.equalsIgnoreCase(FacilitiesService.PENDING)) {
@@ -786,22 +767,6 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
             }
             return c;
         }
-    }
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        java.awt.EventQueue.invokeLater(() -> new FacilitiesOfficerDashboard().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -828,7 +793,6 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> jComboBox4;
     private javax.swing.JComboBox<String> jComboBox5;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
@@ -854,6 +818,8 @@ public class FacilitiesOfficerDashboard extends javax.swing.JFrame {
     private javax.swing.JTextField jTextField4;
     private javax.swing.JTextField jTextField5;
     private javax.swing.JTextField jTextField6;
+    private javax.swing.JLabel lblselectissue;
+    private javax.swing.JLabel lblwelcome;
     private javax.swing.JLabel quantity;
     private javax.swing.JPanel stockpanel;
     private javax.swing.JTabbedPane tab;

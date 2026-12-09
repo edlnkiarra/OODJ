@@ -9,7 +9,6 @@ import model.*;
 public class ManagerService {
     // =========================================================
     // MANAGE ADMINISTRATOR (AdministratorService)
-    // =========================================================
 
     // path to the text file (one record per line, separated by |)
     public static final String FILE ="data/users.txt";
