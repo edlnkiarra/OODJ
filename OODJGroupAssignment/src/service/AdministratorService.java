@@ -639,6 +639,29 @@ public class AdministratorService {
         }
         return rows;
     }
+    
+    // Delete one selected activity log record
+    public void deleteActivity(String time, String adminId, String adminName,
+                               String action, String target, String details) {
+
+        List<String> lines = readLines(LOG_FILE);
+
+        String targetLine = time + "|" + adminId + "|" + adminName + "|"
+                + action + "|" + target + "|" + details;
+
+        boolean removed = lines.remove(targetLine);
+
+        if (!removed) {
+            throw new IllegalArgumentException("Activity log record not found.");
+        }
+
+        writeLines(LOG_FILE, lines);
+    }
+
+    // Delete all activity log records
+    public void clearAllActivities() {
+        writeLines(LOG_FILE, new ArrayList<>());
+    }
 
     // =========================================================
     // OVERVIEW AND ACCOUNT

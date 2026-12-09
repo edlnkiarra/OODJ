@@ -270,6 +270,82 @@ public class AdministratorDashboard extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
+    
+    private void deleteLogRow() {
+        int selectedRow = tblLog.getSelectedRow();
+
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select an activity log record first.");
+            return;
+        }
+
+        // Convert selected row in case the table is sorted
+        int modelRow = tblLog.convertRowIndexToModel(selectedRow);
+
+        String time = logModel.getValueAt(modelRow, 0).toString();
+        String adminId = logModel.getValueAt(modelRow, 1).toString();
+        String adminName = logModel.getValueAt(modelRow, 2).toString();
+        String action = logModel.getValueAt(modelRow, 3).toString();
+        String target = logModel.getValueAt(modelRow, 4).toString();
+        String details = logModel.getValueAt(modelRow, 5).toString();
+
+        int answer = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to delete this activity log record?",
+                "Delete Activity Log",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (answer == JOptionPane.YES_OPTION) {
+            try {
+                service.deleteActivity(
+                        time, adminId, adminName, action, target, details
+                );
+
+                loadLog();
+
+                JOptionPane.showMessageDialog(this,
+                        "Activity log record deleted successfully.");
+
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage());
+            }
+        }
+    }
+
+    private void clearAllLogs() {
+
+        if (logModel.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "There are no activity log records to clear.");
+            return;
+        }
+
+        int answer = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to delete ALL activity log records?\n"
+                + "This action cannot be undone.",
+                "Clear All Activity Logs",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (answer == JOptionPane.YES_OPTION) {
+            try {
+                service.clearAllActivities();
+
+                loadLog();
+
+                JOptionPane.showMessageDialog(this,
+                        "All activity log records have been cleared.");
+
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage());
+            }
+        }
+    }
 
     // ================= small helpers =================
 
@@ -561,6 +637,8 @@ public class AdministratorDashboard extends javax.swing.JFrame {
         jScrollPane4 = new javax.swing.JScrollPane();
         tblLog = new javax.swing.JTable();
         lblLogRecords = new javax.swing.JLabel();
+        btnLogDelete = new javax.swing.JButton();
+        btnLogClearAll = new javax.swing.JButton();
         btnLogout = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -657,7 +735,7 @@ public class AdministratorDashboard extends javax.swing.JFrame {
                     .addComponent(btnStaffUpdate)
                     .addComponent(btnStaffDelete)
                     .addComponent(lblStaffTotal))
-                .addContainerGap(30, Short.MAX_VALUE))
+                .addContainerGap(10, Short.MAX_VALUE))
         );
 
         tabMain.addTab("Manage Staff", pnlStaff);
@@ -738,7 +816,7 @@ public class AdministratorDashboard extends javax.swing.JFrame {
                     .addComponent(btnStudentUpdate)
                     .addComponent(btnStudentDelete)
                     .addComponent(lblStudentTotal))
-                .addGap(29, 29, 29))
+                .addContainerGap(10, Short.MAX_VALUE))
         );
 
         tabMain.addTab("Manage Students", pnlStudent);
@@ -868,6 +946,12 @@ public class AdministratorDashboard extends javax.swing.JFrame {
 
         lblLogRecords.setText("Records: 0");
 
+        btnLogDelete.setText("Delete");
+        btnLogDelete.addActionListener(this::btnLogDeleteActionPerformed);
+
+        btnLogClearAll.setText("Clear All");
+        btnLogClearAll.addActionListener(this::btnLogClearAllActionPerformed);
+
         javax.swing.GroupLayout pnlLogLayout = new javax.swing.GroupLayout(pnlLog);
         pnlLog.setLayout(pnlLogLayout);
         pnlLogLayout.setHorizontalGroup(
@@ -897,7 +981,11 @@ public class AdministratorDashboard extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnLogReset, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(pnlLogLayout.createSequentialGroup()
-                        .addGap(462, 462, 462)
+                        .addGap(361, 361, 361)
+                        .addComponent(btnLogDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnLogClearAll, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(lblLogRecords)))
                 .addContainerGap(42, Short.MAX_VALUE))
         );
@@ -919,7 +1007,10 @@ public class AdministratorDashboard extends javax.swing.JFrame {
                 .addGap(12, 12, 12)
                 .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 500, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(10, 10, 10)
-                .addComponent(lblLogRecords)
+                .addGroup(pnlLogLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblLogRecords)
+                    .addComponent(btnLogDelete)
+                    .addComponent(btnLogClearAll))
                 .addGap(0, 0, 0))
         );
 
@@ -947,10 +1038,10 @@ public class AdministratorDashboard extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addComponent(lblTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(tabMain, javax.swing.GroupLayout.PREFERRED_SIZE, 648, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(tabMain, javax.swing.GroupLayout.PREFERRED_SIZE, 628, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 7, Short.MAX_VALUE)
                 .addComponent(btnLogout)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
         );
 
         pack();
@@ -1047,7 +1138,19 @@ public class AdministratorDashboard extends javax.swing.JFrame {
         loadStaff();
     }//GEN-LAST:event_btnStaffSearchActionPerformed
 
+    private void btnLogDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogDeleteActionPerformed
+        // TODO add your handling code here:
+        deleteLogRow();
+    }//GEN-LAST:event_btnLogDeleteActionPerformed
+
+    private void btnLogClearAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogClearAllActionPerformed
+        // TODO add your handling code here:
+        clearAllLogs();
+    }//GEN-LAST:event_btnLogClearAllActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnLogClearAll;
+    private javax.swing.JButton btnLogDelete;
     private javax.swing.JButton btnLogReset;
     private javax.swing.JButton btnLogSearch;
     private javax.swing.JButton btnLogout;
@@ -1106,6 +1209,4 @@ public class AdministratorDashboard extends javax.swing.JFrame {
     private javax.swing.JTextField txtStudentSearch;
     // End of variables declaration//GEN-END:variables
 }
-//test
-
-//edya
+//nnnndhsqwayshahs
