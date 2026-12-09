@@ -6,7 +6,6 @@
 2026-12-09 03:05:31|A001|Chloe Bennett|ADD|STAFF|I006 - Hash Weal (Instructor)
 2026-12-09 09:49:36|A001|Chloe Bennett|LOGOUT|-|Closed the window
 2026-12-09 09:53:09|A001|Chloe Bennett|LOGIN|-|Logged in
-2026-12-09 09:53:47|A001|Chloe Bennett|LOGOUT|-|Closed the window
 2026-12-09 09:57:22|A001|Chloe Bennett|LOGIN|-|Logged in
 2026-12-09 09:57:53|A001|Chloe Bennett|LOGOUT|-|Closed the window
 2026-12-09 10:11:11|A002|Daniel Hayes|LOGIN|-|Logged in
@@ -38,3 +37,5 @@
 2026-12-09 16:07:25|A001|Chloe Bennett|LOGOUT|-|Closed the window
 2026-12-09 22:46:03|A001|Chloe Bennett|LOGIN|-|Logged in
 2026-12-09 22:56:36|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-09 23:13:20|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-09 23:13:58|A001|Chloe Bennett|LOGOUT|-|Logged out
