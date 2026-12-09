@@ -138,7 +138,7 @@ public class LoginFrame extends javax.swing.JFrame {
     } else if (user.getRole() == Role.STUDENT) {                  // <-- new
         new StudentDashboard((Student) user).setVisible(true);    // <-- new
     } else if (user.getRole() == Role.FACILITIES_OFFICER) {
-        new FacilitiesOfficerDashboard().setVisible(true);   
+        new FacilitiesOfficerDashboard((FacilitiesOfficer) user).setVisible(true);   
     } else {
         JOptionPane.showMessageDialog(
             this,
