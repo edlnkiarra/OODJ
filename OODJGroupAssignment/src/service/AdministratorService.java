@@ -3,6 +3,8 @@ package service;
 import java.io.IOException;
 import java.nio.file.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +16,10 @@ public class AdministratorService {
     private static final String PAYMENTS_FILE = "data/payments.txt";
     private static final String BOOKINGS_FILE = "data/bookings.txt";
     private static final String CLASSES_FILE = "data/classes.txt";
+    private static final String LOG_FILE = "data/admin_activity_log.txt";
+
+    // the administrator who is logged in (set by the dashboard, used by the activity log)
+    private Administrator actor;
 
     // martial arts shown in the drop down lists
     public static final String[] DISCIPLINES = {"Karate", "Judo", "Taekwondo", "MMA", "Muay Thai"};
@@ -282,6 +288,7 @@ public class AdministratorService {
         List<String> lines = readLines(USERS_FILE);
         lines.add(staff.toFileString());
         writeLines(USERS_FILE, lines);
+        logActivity("ADD", "STAFF", staff.getId() + " - " + staff.getName() + " (" + staff.getRole() + ")");
     }
 
     // update: validate input, locate matching ID, replace it, save the file
@@ -304,6 +311,7 @@ public class AdministratorService {
                 salary, specialization, rating);
         lines.set(index, updated.toFileString());
         writeLines(USERS_FILE, lines);
+        logActivity("UPDATE", "STAFF", id + " - " + updated.getName() + (password.isEmpty() ? "" : " (password changed)"));
     }
 
     // delete: locate matching ID, remove from list, save file (other roles can not be deleted here)
@@ -320,6 +328,7 @@ public class AdministratorService {
         }
         lines.remove(index);
         writeLines(USERS_FILE, lines);
+        logActivity("DELETE", "STAFF", id + " - " + staff.getName() + " (" + staff.getRole() + ")");
     }
 
     // how many classes this instructor teaches (used for the delete warning)
@@ -382,6 +391,7 @@ public class AdministratorService {
         List<String> lines = readLines(USERS_FILE);
         lines.add(student.toFileString());
         writeLines(USERS_FILE, lines);
+        logActivity("ADD", "STUDENT", student.getId() + " - " + student.getName());
     }
 
     // update: validate input, locate matching ID, replace it, save the file (empty password = keep the old one)
@@ -398,17 +408,20 @@ public class AdministratorService {
         Student updated = new Student(id, name.trim(), email.trim(), newPassword, martialArt.trim());
         lines.set(index, updated.toFileString());
         writeLines(USERS_FILE, lines);
+        logActivity("UPDATE", "STUDENT", id + " - " + updated.getName() + (password.isEmpty() ? "" : " (password changed)"));
     }
 
     // delete: locate matching ID, remove from list, save file
     public void deleteStudent(String id){
         List<String> lines = readLines(USERS_FILE);
         int index = findLine(lines, id);
-        if (index < 0 || parseStudent(lines.get(index)) == null){
+        Student student = (index < 0) ? null : parseStudent(lines.get(index));
+        if (student == null){
             throw new IllegalArgumentException("Student not found.");
         }
         lines.remove(index);
         writeLines(USERS_FILE, lines);
+        logActivity("DELETE", "STUDENT", id + " - " + student.getName());
     }
 
     // how many lines of a file have this student ID in the given column (used for the delete warning)
@@ -555,6 +568,76 @@ public class AdministratorService {
             total += p.getAmount();
         }
         return total;
+    }
+
+    // =========================================================
+    // ACTIVITY LOG (additional feature)
+    // one line per action: time|adminId|adminName|action|target|details
+    // =========================================================
+
+    // tell the service which administrator is logged in (the log needs to know who did the action)
+    public void setActor(Administrator admin){
+        this.actor = admin;
+    }
+
+    // remove the characters that would break the text file
+    private String clean(String text){
+        return text.replace('|', '/').replace('\r', ' ').replace('\n', ' ');
+    }
+
+    // write one line at the end of the log file.
+    // action = LOGIN, LOGOUT, ADD, UPDATE or DELETE. target = STAFF, STUDENT or - (nothing)
+    public void logActivity(String action, String target, String details){
+        if (actor == null){
+            return;
+        }
+        try{
+            String time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            String line = time + "|" + actor.getId() + "|" + clean(actor.getName()) + "|" + action + "|"
+                    + target + "|" + clean(details);
+            List<String> lines = readLines(LOG_FILE);
+            lines.add(line);
+            writeLines(LOG_FILE, lines);
+        } catch (RuntimeException e){
+            // the log must never stop the real action (for example when the file is locked)
+            System.out.println("Activity log not saved: " + e.getMessage());
+        }
+    }
+
+    // search: keyword (time, admin, action, target or details), action (null = all), date range
+    // returns rows for the table: {time, adminId, adminName, action, target, details}, newest first
+    public List<String[]> searchActivities(String keyword, String action, String from, String to){
+        String k = keyword.toLowerCase().trim();
+        LocalDate fromDate = parseDate(from, "From");
+        LocalDate toDate = parseDate(to, "To");
+        if (fromDate != null && toDate != null && fromDate.isAfter(toDate)){
+            throw new IllegalArgumentException("From date must not be after To date.");
+        }
+        List<String> lines = readLines(LOG_FILE);
+        List<String[]> rows = new ArrayList<>();
+        // the file is oldest first, so read it from the end to get the newest first
+        for (int i = lines.size() - 1; i >= 0; i--){
+            String[] p = lines.get(i).split("\\|", -1);
+            if (p.length < 6){
+                continue;
+            }
+            boolean keywordMatch = lines.get(i).toLowerCase().contains(k);
+            boolean actionMatch = (action == null || p[3].equalsIgnoreCase(action));
+            boolean dateMatch = true;
+            if (fromDate != null || toDate != null){
+                try{
+                    LocalDate date = LocalDate.parse(p[0].substring(0, 10));
+                    dateMatch = (fromDate == null || !date.isBefore(fromDate))
+                            && (toDate == null || !date.isAfter(toDate));
+                } catch (RuntimeException e){
+                    dateMatch = false;
+                }
+            }
+            if (keywordMatch && actionMatch && dateMatch){
+                rows.add(new String[]{p[0], p[1], p[2], p[3], p[4], p[5]});
+            }
+        }
+        return rows;
     }
 
     // =========================================================

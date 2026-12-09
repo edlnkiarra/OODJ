@@ -1,0 +1,38 @@
+2026-12-09 02:53:39|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-09 02:54:23|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-09 02:55:29|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-09 02:59:04|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-09 02:59:48|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-09 03:05:31|A001|Chloe Bennett|ADD|STAFF|I006 - Hash Weal (Instructor)
+2026-12-09 09:49:36|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-09 09:53:09|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-09 09:53:47|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-09 09:57:22|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-09 09:57:53|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-09 10:11:11|A002|Daniel Hayes|LOGIN|-|Logged in
+2026-12-09 10:23:39|A002|Daniel Hayes|DELETE|STAFF|I006 - Hash Weal (Instructor)
+2026-12-09 10:24:19|A002|Daniel Hayes|UPDATE|STAFF|I005 - Olivia Reid (password changed)
+2026-12-09 10:24:38|A002|Daniel Hayes|LOGOUT|-|Logged out
+2026-12-09 10:25:56|A005|Grace Lin|LOGIN|-|Logged in
+2026-12-09 10:26:24|A005|Grace Lin|UPDATE|STAFF|I005 - Olivia Reid (password changed)
+2026-12-09 10:26:45|A005|Grace Lin|LOGOUT|-|Logged out
+2026-12-09 10:27:32|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-09 10:28:28|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-09 10:30:02|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-09 10:32:25|A001|Chloe Bennett|ADD|STUDENT|S006 - Ritsuki
+2026-12-09 10:32:40|A001|Chloe Bennett|DELETE|STUDENT|S006 - Ritsuki
+2026-12-09 14:36:39|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-09 14:40:05|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-09 14:40:09|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-09 14:40:40|A002|Daniel Hayes|LOGIN|-|Logged in
+2026-12-09 14:41:03|A002|Daniel Hayes|LOGOUT|-|Closed the window
+2026-12-09 14:42:01|A002|Daniel Hayes|LOGIN|-|Logged in
+2026-12-09 14:42:14|A002|Daniel Hayes|LOGOUT|-|Closed the window
+2026-12-09 14:42:43|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-09 14:45:27|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-09 14:45:54|A002|Daniel Hayes|LOGIN|-|Logged in
+2026-12-09 14:46:36|A002|Daniel Hayes|LOGOUT|-|Closed the window
+2026-12-09 15:39:24|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-09 16:06:23|A004|Felix Kho|LOGIN|-|Logged in
+2026-12-09 16:06:54|A004|Felix Kho|LOGOUT|-|Closed the window
+2026-12-09 16:07:25|A001|Chloe Bennett|LOGOUT|-|Closed the window
