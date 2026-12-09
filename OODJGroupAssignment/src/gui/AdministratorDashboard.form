@@ -106,7 +106,7 @@
                               <Component id="lblStaffTotal" min="-2" max="-2" attributes="0"/>
                           </Group>
                       </Group>
-                      <EmptySpace pref="228" max="32767" attributes="0"/>
+                      <EmptySpace pref="180" max="32767" attributes="0"/>
                   </Group>
                   <Component id="jScrollPane1" alignment="1" max="32767" attributes="0"/>
               </Group>
@@ -315,7 +315,7 @@
                               <Component id="lblStudentTotal" min="-2" max="-2" attributes="0"/>
                           </Group>
                       </Group>
-                      <EmptySpace pref="319" max="32767" attributes="0"/>
+                      <EmptySpace pref="271" max="32767" attributes="0"/>
                   </Group>
               </Group>
             </DimensionLayout>
@@ -469,15 +469,15 @@
                               <EmptySpace max="-2" attributes="0"/>
                               <Component id="lblPaymentMethod" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
-                              <Component id="cmbMethod" min="-2" max="-2" attributes="0"/>
+                              <Component id="cmbPaymentMethod" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
                               <Component id="lblPaymentFrom" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
-                              <Component id="txtFrom" min="-2" pref="90" max="-2" attributes="0"/>
+                              <Component id="txtPaymentFrom" min="-2" pref="90" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
-                              <Component id="jLabel7" min="-2" max="-2" attributes="0"/>
+                              <Component id="lblPaymentTo" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
-                              <Component id="txtTo" min="-2" pref="90" max="-2" attributes="0"/>
+                              <Component id="txtPaymentTo" min="-2" pref="90" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
                               <Component id="btnPaymentSearch" min="-2" pref="75" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
@@ -490,7 +490,7 @@
                               <Component id="lblPaymentTotal" min="-2" max="-2" attributes="0"/>
                           </Group>
                       </Group>
-                      <EmptySpace pref="89" max="32767" attributes="0"/>
+                      <EmptySpace pref="41" max="32767" attributes="0"/>
                   </Group>
               </Group>
             </DimensionLayout>
@@ -499,14 +499,14 @@
                   <Group type="102" attributes="0">
                       <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="3" attributes="0">
-                          <Component id="cmbMethod" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="cmbPaymentMethod" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="txtPaymentSearch" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="lblPaymentMethod" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="lblPaymentSearch" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="lblPaymentFrom" alignment="3" min="-2" max="-2" attributes="0"/>
-                          <Component id="txtFrom" alignment="3" min="-2" max="-2" attributes="0"/>
-                          <Component id="jLabel7" alignment="3" min="-2" max="-2" attributes="0"/>
-                          <Component id="txtTo" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="txtPaymentFrom" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="lblPaymentTo" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="txtPaymentTo" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="btnPaymentSearch" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="btnPaymentReset" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
@@ -535,7 +535,7 @@
                 <Property name="text" type="java.lang.String" value="Method:"/>
               </Properties>
             </Component>
-            <Component class="javax.swing.JComboBox" name="cmbMethod">
+            <Component class="javax.swing.JComboBox" name="cmbPaymentMethod">
               <Properties>
                 <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
                   <StringArray count="1">
@@ -552,14 +552,14 @@
                 <Property name="text" type="java.lang.String" value="From (yyyy-MM-dd):"/>
               </Properties>
             </Component>
-            <Component class="javax.swing.JTextField" name="txtFrom">
+            <Component class="javax.swing.JTextField" name="txtPaymentFrom">
             </Component>
-            <Component class="javax.swing.JLabel" name="jLabel7">
+            <Component class="javax.swing.JLabel" name="lblPaymentTo">
               <Properties>
                 <Property name="text" type="java.lang.String" value="To:"/>
               </Properties>
             </Component>
-            <Component class="javax.swing.JTextField" name="txtTo">
+            <Component class="javax.swing.JTextField" name="txtPaymentTo">
             </Component>
             <Component class="javax.swing.JButton" name="btnPaymentSearch">
               <Properties>
@@ -690,7 +690,7 @@
                               <EmptySpace max="-2" attributes="0"/>
                               <Component id="txtLogFrom" min="-2" pref="90" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
-                              <Component id="jLabel11" min="-2" max="-2" attributes="0"/>
+                              <Component id="lblLogTo" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
                               <Component id="txtLogTo" min="-2" pref="90" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
@@ -703,7 +703,7 @@
                               <Component id="lblLogRecords" min="-2" max="-2" attributes="0"/>
                           </Group>
                       </Group>
-                      <EmptySpace pref="94" max="32767" attributes="0"/>
+                      <EmptySpace pref="42" max="32767" attributes="0"/>
                   </Group>
               </Group>
             </DimensionLayout>
@@ -718,7 +718,7 @@
                           <Component id="cmbLogAction" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="lblLogFrom" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="txtLogFrom" alignment="3" min="-2" max="-2" attributes="0"/>
-                          <Component id="jLabel11" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="lblLogTo" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="txtLogTo" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="btnLogSearch" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="btnLogReset" alignment="3" min="-2" max="-2" attributes="0"/>
@@ -764,12 +764,12 @@
             </Component>
             <Component class="javax.swing.JLabel" name="lblLogFrom">
               <Properties>
-                <Property name="text" type="java.lang.String" value="From (yyyy-MM-dd:"/>
+                <Property name="text" type="java.lang.String" value="From (yyyy-MM-dd):"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JTextField" name="txtLogFrom">
             </Component>
-            <Component class="javax.swing.JLabel" name="jLabel11">
+            <Component class="javax.swing.JLabel" name="lblLogTo">
               <Properties>
                 <Property name="text" type="java.lang.String" value="To:"/>
               </Properties>
