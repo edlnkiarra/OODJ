@@ -15,6 +15,8 @@ import javax.swing.JPasswordField;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import model.*;
 import service.AdministratorService;
 
@@ -30,22 +32,66 @@ public class AdministratorDashboard extends javax.swing.JFrame {
     private DefaultTableModel staffModel;
     private DefaultTableModel studentModel;
     private DefaultTableModel paymentModel;
+    private DefaultTableModel logModel;
     
     public AdministratorDashboard(Administrator admin) {
         this.admin = admin;
         initComponents();
+        
+        // Automatically refresh Activity Log when filter changes
+        cmbLogAction.addActionListener(e -> loadLog());
+        
         setLocationRelativeTo(null);
         setTitle("Administrator Dashboard - " + admin.getName());
         lblTitle.setText("ADMINISTRATOR DASHBOARD - " + admin.getName());
-        // tab titles (you can delete these 3 lines if you typed the titles in the designer)
+        // tab titles (you can delete these 4 lines if you typed the titles in the designer)
         tabMain.setTitleAt(0, "Manage Staff");
         tabMain.setTitleAt(1, "Manage Students");
         tabMain.setTitleAt(2, "Payment Records");
+        tabMain.setTitleAt(3, "Activity Log");
+
+        // activity log: tell the service who is logged in, and write the LOGIN line
+        service.setActor(admin);
+        service.logActivity("LOGIN", "-", "Logged in");
+        // also write LOGOUT when the window is closed with the X button
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                service.logActivity("LOGOUT", "-", "Closed the window");
+            }
+        });
+
         setupTables();
         loadMethodList();
+        
         loadStaff();
         loadStudents();
         loadPayments();
+        loadLog();
+        
+        // ================= AUTO SEARCH =================
+
+        // Staff
+        addAutoSearch(txtStaffSearch, this::loadStaff);
+        cmbStaffRole.addActionListener(e -> loadStaff());
+
+        // Students
+        addAutoSearch(txtStudentSearch, this::loadStudents);
+
+        // Payment Records
+        addAutoSearch(txtPaymentSearch, this::loadPayments);
+        cmbMethod.addActionListener(e -> loadPayments());
+
+        // Activity Log
+        addAutoSearch(txtLogSearch, this::loadLog);
+        cmbLogAction.addActionListener(e -> loadLog());
+
+        // Date fields: apply when Enter is pressed
+        txtFrom.addActionListener(e -> loadPayments());
+        txtTo.addActionListener(e -> loadPayments());
+
+        txtLogFrom.addActionListener(e -> loadLog());
+        txtLogTo.addActionListener(e -> loadLog());
     }
     
     // ================= setup =================
@@ -59,22 +105,62 @@ public class AdministratorDashboard extends javax.swing.JFrame {
             }
         };
     }
-
-    // give each table (dragged from the Palette) its column names
+    
+    // Initialize table models using column names configured in NetBeans Design
     private void setupTables() {
-        staffModel = createModel(new String[]{"ID", "Name", "Email", "Role", "Salary", "Specialization", "Rating"});
+        staffModel = createModel(getColumnNames(tblStaff));
         tblStaff.setModel(staffModel);
-        studentModel = createModel(new String[]{"ID", "Name", "Email", "Martial Art"});
+
+        studentModel = createModel(getColumnNames(tblStudent));
         tblStudent.setModel(studentModel);
-        paymentModel = createModel(new String[]{"Payment ID", "Booking ID", "Student ID", "Student Name", "Class", "Amount", "Date", "Method"});
+
+        paymentModel = createModel(getColumnNames(tblPayment));
         tblPayment.setModel(paymentModel);
 
-        JTable[] tables = {tblStaff, tblStudent, tblPayment};
+        logModel = createModel(getColumnNames(tblLog));
+        tblLog.setModel(logModel);
+
+        tblLog.getColumnModel().getColumn(1).setPreferredWidth(60);
+        tblLog.getColumnModel().getColumn(5).setPreferredWidth(320);
+
+        JTable[] tables = {tblStaff, tblStudent, tblPayment, tblLog};
+
         for (JTable table : tables) {
             table.setRowHeight(24);
-            table.setAutoCreateRowSorter(true);     // click a column title to sort
+            table.setAutoCreateRowSorter(true);
         }
     }
+
+    private String[] getColumnNames(JTable table) {
+        int count = table.getColumnModel().getColumnCount();
+        String[] columns = new String[count];
+
+        for (int i = 0; i < count; i++) {
+            columns[i] = table.getColumnName(i);
+        }
+
+        return columns;
+    }
+    
+    private void addAutoSearch(JTextField field, Runnable action) {
+        field.getDocument().addDocumentListener(new DocumentListener() {
+
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                action.run();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                action.run();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                action.run();
+            }
+        });
+    }    
 
     // reload the table when a tab is opened, so changes from other roles are shown
     private void reloadCurrentTab() {
@@ -86,9 +172,11 @@ public class AdministratorDashboard extends javax.swing.JFrame {
             loadStaff();
         } else if (tab == 1) {
             loadStudents();
-        } else {
+        } else if (tab == 2) {
             loadMethodList();
             loadPayments();
+        } else {
+            loadLog();
         }
     }
 
@@ -163,6 +251,26 @@ public class AdministratorDashboard extends javax.swing.JFrame {
             }
             lblPaymentRecords.setText("Records: " + list.size());
             lblPaymentTotal.setText("Total: RM " + service.getTotalAmount(list));
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+    
+    // ================= activity log =================
+
+    private void loadLog() {
+        try {
+            String action = cmbLogAction.getSelectedItem().toString();
+            if (action.equals("All")) {
+                action = null;
+            }
+            List<String[]> rows = service.searchActivities(txtLogSearch.getText(), action,
+                    txtLogFrom.getText(), txtLogTo.getText());
+            logModel.setRowCount(0);
+            for (String[] r : rows) {
+                logModel.addRow(r);
+            }
+            lblLogRecords.setText("Records: " + rows.size());
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
@@ -387,8 +495,9 @@ public class AdministratorDashboard extends javax.swing.JFrame {
     }
 
     // ================= logout =================
-
+    
     private void logout() {
+        service.logActivity("LOGOUT", "-", "Logged out");
         new LoginFrame().setVisible(true);
         this.dispose();
     }
@@ -405,9 +514,9 @@ public class AdministratorDashboard extends javax.swing.JFrame {
         lblTitle = new javax.swing.JLabel();
         tabMain = new javax.swing.JTabbedPane();
         pnlStaff = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblStaffSearch = new javax.swing.JLabel();
         txtStaffSearch = new javax.swing.JTextField();
-        jLabel2 = new javax.swing.JLabel();
+        lblStaffRole = new javax.swing.JLabel();
         cmbStaffRole = new javax.swing.JComboBox<>();
         btnStaffSearch = new javax.swing.JButton();
         btnStaffReset = new javax.swing.JButton();
@@ -418,7 +527,7 @@ public class AdministratorDashboard extends javax.swing.JFrame {
         btnStaffDelete = new javax.swing.JButton();
         lblStaffTotal = new javax.swing.JLabel();
         pnlStudent = new javax.swing.JPanel();
-        jLabel3 = new javax.swing.JLabel();
+        lblStudentSearch = new javax.swing.JLabel();
         txtStudentSearch = new javax.swing.JTextField();
         btnStudentSearch = new javax.swing.JButton();
         btnStudentReset = new javax.swing.JButton();
@@ -429,11 +538,11 @@ public class AdministratorDashboard extends javax.swing.JFrame {
         btnStudentDelete = new javax.swing.JButton();
         lblStudentTotal = new javax.swing.JLabel();
         pnlPayment = new javax.swing.JPanel();
-        jLabel4 = new javax.swing.JLabel();
+        lblPaymentSearch = new javax.swing.JLabel();
         txtPaymentSearch = new javax.swing.JTextField();
-        jLabel5 = new javax.swing.JLabel();
+        lblPaymentMethod = new javax.swing.JLabel();
         cmbMethod = new javax.swing.JComboBox<>();
-        jLabel6 = new javax.swing.JLabel();
+        lblPaymentFrom = new javax.swing.JLabel();
         txtFrom = new javax.swing.JTextField();
         jLabel7 = new javax.swing.JLabel();
         txtTo = new javax.swing.JTextField();
@@ -443,6 +552,20 @@ public class AdministratorDashboard extends javax.swing.JFrame {
         tblPayment = new javax.swing.JTable();
         lblPaymentRecords = new javax.swing.JLabel();
         lblPaymentTotal = new javax.swing.JLabel();
+        pnlLog = new javax.swing.JPanel();
+        lblLogSearch = new javax.swing.JLabel();
+        txtLogSearch = new javax.swing.JTextField();
+        lblLogAction = new javax.swing.JLabel();
+        cmbLogAction = new javax.swing.JComboBox<>();
+        lblLogFrom = new javax.swing.JLabel();
+        txtLogFrom = new javax.swing.JTextField();
+        jLabel11 = new javax.swing.JLabel();
+        txtLogTo = new javax.swing.JTextField();
+        btnLogSearch = new javax.swing.JButton();
+        btnLogReset = new javax.swing.JButton();
+        jScrollPane4 = new javax.swing.JScrollPane();
+        tblLog = new javax.swing.JTable();
+        lblLogRecords = new javax.swing.JLabel();
         btnLogout = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -453,11 +576,9 @@ public class AdministratorDashboard extends javax.swing.JFrame {
 
         tabMain.addChangeListener(this::tabMainStateChanged);
 
-        jLabel1.setText("Search:");
+        lblStaffSearch.setText("Search:");
 
-        txtStaffSearch.addActionListener(this::txtStaffSearchActionPerformed);
-
-        jLabel2.setText("Role:");
+        lblStaffRole.setText("Role:");
 
         cmbStaffRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Manager", "Instructor", "Facilities Officer", "Attendance Officer" }));
 
@@ -469,13 +590,13 @@ public class AdministratorDashboard extends javax.swing.JFrame {
 
         tblStaff.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
             },
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "Staff ID", "Name", "Email ", "Role", "Salary", "Specialization", "Rating"
             }
         ));
         jScrollPane1.setViewportView(tblStaff);
@@ -496,58 +617,57 @@ public class AdministratorDashboard extends javax.swing.JFrame {
         pnlStaffLayout.setHorizontalGroup(
             pnlStaffLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlStaffLayout.createSequentialGroup()
-                .addGap(214, 214, 214)
-                .addComponent(jLabel1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtStaffSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(cmbStaffRole, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(btnStaffSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnStaffReset, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(222, Short.MAX_VALUE))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlStaffLayout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(btnStaffAdd, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnStaffUpdate, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnStaffDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblStaffTotal)
-                .addGap(275, 275, 275))
-            .addComponent(jScrollPane1)
+                .addGroup(pnlStaffLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlStaffLayout.createSequentialGroup()
+                        .addGap(225, 225, 225)
+                        .addComponent(lblStaffSearch)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtStaffSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblStaffRole)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(cmbStaffRole, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnStaffSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnStaffReset))
+                    .addGroup(pnlStaffLayout.createSequentialGroup()
+                        .addGap(342, 342, 342)
+                        .addComponent(btnStaffAdd, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnStaffUpdate, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnStaffDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblStaffTotal)))
+                .addContainerGap(228, Short.MAX_VALUE))
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING)
         );
         pnlStaffLayout.setVerticalGroup(
             pnlStaffLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlStaffLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(15, 15, 15)
                 .addGroup(pnlStaffLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtStaffSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel1)
-                    .addComponent(jLabel2)
                     .addComponent(cmbStaffRole, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnStaffSearch)
-                    .addComponent(btnStaffReset))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(btnStaffReset)
+                    .addComponent(lblStaffRole)
+                    .addComponent(lblStaffSearch))
+                .addGap(12, 12, 12)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 500, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(10, 10, 10)
                 .addGroup(pnlStaffLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnStaffAdd)
                     .addComponent(btnStaffUpdate)
                     .addComponent(btnStaffDelete)
                     .addComponent(lblStaffTotal))
-                .addContainerGap())
+                .addContainerGap(30, Short.MAX_VALUE))
         );
 
         tabMain.addTab("Manage Staff", pnlStaff);
 
-        jLabel3.setText("Search:");
-
-        txtStudentSearch.addActionListener(this::txtStudentSearchActionPerformed);
+        lblStudentSearch.setText("Search:");
 
         btnStudentSearch.setText("Search");
         btnStudentSearch.addActionListener(this::btnStudentSearchActionPerformed);
@@ -563,7 +683,7 @@ public class AdministratorDashboard extends javax.swing.JFrame {
                 {null, null, null, null}
             },
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "Student ID", "Name", "Email", "Martial Art"
             }
         ));
         jScrollPane2.setViewportView(tblStudent);
@@ -583,19 +703,20 @@ public class AdministratorDashboard extends javax.swing.JFrame {
         pnlStudent.setLayout(pnlStudentLayout);
         pnlStudentLayout.setHorizontalGroup(
             pnlStudentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane2, javax.swing.GroupLayout.Alignment.TRAILING)
             .addGroup(pnlStudentLayout.createSequentialGroup()
                 .addGroup(pnlStudentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(pnlStudentLayout.createSequentialGroup()
-                        .addGap(300, 300, 300)
-                        .addComponent(jLabel3)
+                        .addGap(304, 304, 304)
+                        .addComponent(lblStudentSearch)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(txtStudentSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnStudentSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnStudentReset, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(pnlStudentLayout.createSequentialGroup()
-                        .addGap(243, 243, 243)
+                        .addGap(337, 337, 337)
                         .addComponent(btnStudentAdd, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnStudentUpdate, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -603,38 +724,37 @@ public class AdministratorDashboard extends javax.swing.JFrame {
                         .addComponent(btnStudentDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(lblStudentTotal)))
-                .addContainerGap(309, Short.MAX_VALUE))
-            .addComponent(jScrollPane2, javax.swing.GroupLayout.Alignment.TRAILING)
+                .addContainerGap(319, Short.MAX_VALUE))
         );
         pnlStudentLayout.setVerticalGroup(
             pnlStudentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlStudentLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(15, 15, 15)
                 .addGroup(pnlStudentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel3)
                     .addComponent(txtStudentSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblStudentSearch)
                     .addComponent(btnStudentSearch)
                     .addComponent(btnStudentReset))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 537, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(12, 12, 12)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 500, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(10, 10, 10)
                 .addGroup(pnlStudentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnStudentAdd)
                     .addComponent(btnStudentUpdate)
                     .addComponent(btnStudentDelete)
                     .addComponent(lblStudentTotal))
-                .addContainerGap())
+                .addGap(29, 29, 29))
         );
 
         tabMain.addTab("Manage Students", pnlStudent);
 
-        jLabel4.setText("Search:");
+        lblPaymentSearch.setText("Search:");
 
-        jLabel5.setText("Method:");
+        lblPaymentMethod.setText("Method:");
 
         cmbMethod.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All" }));
 
-        jLabel6.setText("From (yyyy-MM-dd):");
+        lblPaymentFrom.setText("From (yyyy-MM-dd):");
 
         jLabel7.setText("To:");
 
@@ -646,13 +766,13 @@ public class AdministratorDashboard extends javax.swing.JFrame {
 
         tblPayment.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "Payment ID", "Booking ID", "Student ID", "Student Name", "Class", "Amount", "Date", "Method"
             }
         ));
         jScrollPane3.setViewportView(tblPayment);
@@ -665,60 +785,150 @@ public class AdministratorDashboard extends javax.swing.JFrame {
         pnlPayment.setLayout(pnlPaymentLayout);
         pnlPaymentLayout.setHorizontalGroup(
             pnlPaymentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlPaymentLayout.createSequentialGroup()
-                .addGap(81, 81, 81)
-                .addComponent(jLabel4)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtPaymentSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel5)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(cmbMethod, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel6)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtFrom, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel7)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtTo, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnPaymentSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnPaymentReset, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(80, Short.MAX_VALUE))
             .addComponent(jScrollPane3)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlPaymentLayout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(lblPaymentRecords)
-                .addGap(18, 18, 18)
-                .addComponent(lblPaymentTotal)
-                .addGap(411, 411, 411))
+            .addGroup(pnlPaymentLayout.createSequentialGroup()
+                .addGroup(pnlPaymentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlPaymentLayout.createSequentialGroup()
+                        .addGap(74, 74, 74)
+                        .addComponent(lblPaymentSearch)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtPaymentSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblPaymentMethod)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(cmbMethod, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblPaymentFrom)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtFrom, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel7)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtTo, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnPaymentSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnPaymentReset, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(pnlPaymentLayout.createSequentialGroup()
+                        .addGap(425, 425, 425)
+                        .addComponent(lblPaymentRecords)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(lblPaymentTotal)))
+                .addContainerGap(89, Short.MAX_VALUE))
         );
         pnlPaymentLayout.setVerticalGroup(
             pnlPaymentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlPaymentLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(15, 15, 15)
                 .addGroup(pnlPaymentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel4)
-                    .addComponent(txtPaymentSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel5)
                     .addComponent(cmbMethod, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel6)
+                    .addComponent(txtPaymentSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblPaymentMethod)
+                    .addComponent(lblPaymentSearch)
+                    .addComponent(lblPaymentFrom)
                     .addComponent(txtFrom, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel7)
                     .addComponent(txtTo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnPaymentSearch)
                     .addComponent(btnPaymentReset))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 538, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(12, 12, 12)
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 500, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(10, 10, 10)
                 .addGroup(pnlPaymentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblPaymentRecords)
-                    .addComponent(lblPaymentTotal)))
+                    .addComponent(lblPaymentTotal)
+                    .addComponent(lblPaymentRecords))
+                .addGap(41, 41, 41))
         );
 
         tabMain.addTab("Payment Records", pnlPayment);
+
+        lblLogSearch.setText("Search:");
+
+        lblLogAction.setText("Action:");
+
+        cmbLogAction.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Login", "Logout", "Add", "Update", "Delete" }));
+
+        lblLogFrom.setText("From (yyyy-MM-dd:");
+
+        jLabel11.setText("To:");
+
+        btnLogSearch.setText("Search");
+        btnLogSearch.addActionListener(this::btnLogSearchActionPerformed);
+
+        btnLogReset.setText("Reset");
+        btnLogReset.addActionListener(this::btnLogResetActionPerformed);
+
+        tblLog.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "Time", "Admin ID", "Admin Name", "Action", "Target", "Details"
+            }
+        ));
+        jScrollPane4.setViewportView(tblLog);
+
+        lblLogRecords.setText("Records: 0");
+
+        javax.swing.GroupLayout pnlLogLayout = new javax.swing.GroupLayout(pnlLog);
+        pnlLog.setLayout(pnlLogLayout);
+        pnlLogLayout.setHorizontalGroup(
+            pnlLogLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane4)
+            .addGroup(pnlLogLayout.createSequentialGroup()
+                .addGroup(pnlLogLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlLogLayout.createSequentialGroup()
+                        .addGap(80, 80, 80)
+                        .addComponent(lblLogSearch)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtLogSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblLogAction, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(cmbLogAction, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblLogFrom)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtLogFrom, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel11)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtLogTo, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnLogSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnLogReset, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(pnlLogLayout.createSequentialGroup()
+                        .addGap(462, 462, 462)
+                        .addComponent(lblLogRecords)))
+                .addContainerGap(94, Short.MAX_VALUE))
+        );
+        pnlLogLayout.setVerticalGroup(
+            pnlLogLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlLogLayout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addGroup(pnlLogLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblLogSearch)
+                    .addComponent(txtLogSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblLogAction)
+                    .addComponent(cmbLogAction, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblLogFrom)
+                    .addComponent(txtLogFrom, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel11)
+                    .addComponent(txtLogTo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnLogSearch)
+                    .addComponent(btnLogReset))
+                .addGap(12, 12, 12)
+                .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 500, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(10, 10, 10)
+                .addComponent(lblLogRecords)
+                .addGap(0, 0, 0))
+        );
+
+        tabMain.addTab("Activity Log", pnlLog);
 
         btnLogout.setText("Logout");
         btnLogout.addActionListener(this::btnLogoutActionPerformed);
@@ -728,13 +938,13 @@ public class AdministratorDashboard extends javax.swing.JFrame {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(lblTitle, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(layout.createSequentialGroup()
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
+                    .addComponent(tabMain, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(tabMain))
+                        .addComponent(btnLogout)))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
@@ -743,83 +953,37 @@ public class AdministratorDashboard extends javax.swing.JFrame {
                 .addComponent(lblTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(tabMain, javax.swing.GroupLayout.PREFERRED_SIZE, 648, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnLogout)
-                .addContainerGap())
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void tabMainStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_tabMainStateChanged
+        // TODO add your handling code here:
+        reloadCurrentTab();
+    }//GEN-LAST:event_tabMainStateChanged
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         // TODO add your handling code here:
         logout();
     }//GEN-LAST:event_btnLogoutActionPerformed
 
-    private void txtStaffSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtStaffSearchActionPerformed
+    private void btnLogResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogResetActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_txtStaffSearchActionPerformed
+        txtLogSearch.setText("");
+        txtLogFrom.setText("");
+        txtLogTo.setText("");
+        cmbLogAction.setSelectedIndex(0);
+        loadLog();
+    }//GEN-LAST:event_btnLogResetActionPerformed
 
-    private void btnStaffResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStaffResetActionPerformed
+    private void btnLogSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogSearchActionPerformed
         // TODO add your handling code here:
-        txtStaffSearch.setText("");
-        cmbStaffRole.setSelectedIndex(0);
-        loadStaff();
-    }//GEN-LAST:event_btnStaffResetActionPerformed
-
-    private void btnStaffAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStaffAddActionPerformed
-        // TODO add your handling code here:
-        addStaff();
-    }//GEN-LAST:event_btnStaffAddActionPerformed
-
-    private void btnStudentSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStudentSearchActionPerformed
-        // TODO add your handling code here:
-        loadStudents();
-    }//GEN-LAST:event_btnStudentSearchActionPerformed
-
-    private void txtStudentSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtStudentSearchActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtStudentSearchActionPerformed
-
-    private void btnStudentResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStudentResetActionPerformed
-        txtStudentSearch.setText("");
-        loadStudents();
-    }//GEN-LAST:event_btnStudentResetActionPerformed
-
-    private void btnStaffSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStaffSearchActionPerformed
-        // TODO add your handling code here:
-        loadStaff();
-    }//GEN-LAST:event_btnStaffSearchActionPerformed
-
-    private void btnStaffUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStaffUpdateActionPerformed
-        // TODO add your handling code here:
-        updateStaff();
-    }//GEN-LAST:event_btnStaffUpdateActionPerformed
-
-    private void btnStaffDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStaffDeleteActionPerformed
-        // TODO add your handling code here:
-        deleteStaff();
-    }//GEN-LAST:event_btnStaffDeleteActionPerformed
-
-    private void btnStudentAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStudentAddActionPerformed
-        // TODO add your handling code here:
-        addStudent();
-    }//GEN-LAST:event_btnStudentAddActionPerformed
-
-    private void btnStudentUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStudentUpdateActionPerformed
-        // TODO add your handling code here:
-        updateStudent();
-    }//GEN-LAST:event_btnStudentUpdateActionPerformed
-
-    private void btnStudentDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStudentDeleteActionPerformed
-        // TODO add your handling code here:
-        deleteStudent();
-    }//GEN-LAST:event_btnStudentDeleteActionPerformed
-
-    private void btnPaymentSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPaymentSearchActionPerformed
-        // TODO add your handling code here:
-        loadPayments();
-    }//GEN-LAST:event_btnPaymentSearchActionPerformed
+        loadLog();
+    }//GEN-LAST:event_btnLogSearchActionPerformed
 
     private void btnPaymentResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPaymentResetActionPerformed
         // TODO add your handling code here:
@@ -830,12 +994,66 @@ public class AdministratorDashboard extends javax.swing.JFrame {
         loadPayments();
     }//GEN-LAST:event_btnPaymentResetActionPerformed
 
-    private void tabMainStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_tabMainStateChanged
+    private void btnPaymentSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPaymentSearchActionPerformed
         // TODO add your handling code here:
-        reloadCurrentTab();
-    }//GEN-LAST:event_tabMainStateChanged
+        loadPayments();
+    }//GEN-LAST:event_btnPaymentSearchActionPerformed
+
+    private void btnStudentDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStudentDeleteActionPerformed
+        // TODO add your handling code here:
+        deleteStudent();
+    }//GEN-LAST:event_btnStudentDeleteActionPerformed
+
+    private void btnStudentUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStudentUpdateActionPerformed
+        // TODO add your handling code here:
+        updateStudent();
+    }//GEN-LAST:event_btnStudentUpdateActionPerformed
+
+    private void btnStudentAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStudentAddActionPerformed
+        // TODO add your handling code here:
+        addStudent();
+    }//GEN-LAST:event_btnStudentAddActionPerformed
+
+    private void btnStudentResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStudentResetActionPerformed
+        txtStudentSearch.setText("");
+        loadStudents();
+    }//GEN-LAST:event_btnStudentResetActionPerformed
+
+    private void btnStudentSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStudentSearchActionPerformed
+        // TODO add your handling code here:
+        loadStudents();
+    }//GEN-LAST:event_btnStudentSearchActionPerformed
+
+    private void btnStaffDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStaffDeleteActionPerformed
+        // TODO add your handling code here:
+        deleteStaff();
+    }//GEN-LAST:event_btnStaffDeleteActionPerformed
+
+    private void btnStaffUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStaffUpdateActionPerformed
+        // TODO add your handling code here:
+        updateStaff();
+    }//GEN-LAST:event_btnStaffUpdateActionPerformed
+
+    private void btnStaffAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStaffAddActionPerformed
+        // TODO add your handling code here:
+        addStaff();
+    }//GEN-LAST:event_btnStaffAddActionPerformed
+
+    private void btnStaffResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStaffResetActionPerformed
+        // TODO add your handling code here:
+        txtStaffSearch.setText("");
+        cmbStaffRole.setSelectedIndex(0);
+        loadStaff();
+    }//GEN-LAST:event_btnStaffResetActionPerformed
+
+    private void btnStaffSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStaffSearchActionPerformed
+        // TODO add your handling code here:
+        loadStaff();
+    }//GEN-LAST:event_btnStaffSearchActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnLogReset;
+    private javax.swing.JButton btnLogSearch;
     private javax.swing.JButton btnLogout;
     private javax.swing.JButton btnPaymentReset;
     private javax.swing.JButton btnPaymentSearch;
@@ -849,31 +1067,43 @@ public class AdministratorDashboard extends javax.swing.JFrame {
     private javax.swing.JButton btnStudentReset;
     private javax.swing.JButton btnStudentSearch;
     private javax.swing.JButton btnStudentUpdate;
+    private javax.swing.JComboBox<String> cmbLogAction;
     private javax.swing.JComboBox<String> cmbMethod;
     private javax.swing.JComboBox<String> cmbStaffRole;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JScrollPane jScrollPane4;
+    private javax.swing.JLabel lblLogAction;
+    private javax.swing.JLabel lblLogFrom;
+    private javax.swing.JLabel lblLogRecords;
+    private javax.swing.JLabel lblLogSearch;
+    private javax.swing.JLabel lblPaymentFrom;
+    private javax.swing.JLabel lblPaymentMethod;
     private javax.swing.JLabel lblPaymentRecords;
+    private javax.swing.JLabel lblPaymentSearch;
     private javax.swing.JLabel lblPaymentTotal;
+    private javax.swing.JLabel lblStaffRole;
+    private javax.swing.JLabel lblStaffSearch;
     private javax.swing.JLabel lblStaffTotal;
+    private javax.swing.JLabel lblStudentSearch;
     private javax.swing.JLabel lblStudentTotal;
     private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel pnlLog;
     private javax.swing.JPanel pnlPayment;
     private javax.swing.JPanel pnlStaff;
     private javax.swing.JPanel pnlStudent;
     private javax.swing.JTabbedPane tabMain;
+    private javax.swing.JTable tblLog;
     private javax.swing.JTable tblPayment;
     private javax.swing.JTable tblStaff;
     private javax.swing.JTable tblStudent;
     private javax.swing.JTextField txtFrom;
+    private javax.swing.JTextField txtLogFrom;
+    private javax.swing.JTextField txtLogSearch;
+    private javax.swing.JTextField txtLogTo;
     private javax.swing.JTextField txtPaymentSearch;
     private javax.swing.JTextField txtStaffSearch;
     private javax.swing.JTextField txtStudentSearch;
