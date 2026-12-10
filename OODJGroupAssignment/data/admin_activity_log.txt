@@ -65,3 +65,7 @@
 2026-12-10 12:39:47|A001|Chloe Bennett|DELETE|STUDENT|S006 - Alex Turner
 2026-12-10 12:45:39|A001|Chloe Bennett|LOGOUT|-|Logged out
 2026-12-10 22:39:56|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-10 23:20:50|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-10 23:21:14|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-10 23:25:50|A002|Daniel Hayes|LOGIN|-|Logged in
+2026-12-10 23:26:00|A002|Daniel Hayes|LOGOUT|-|Closed the window
