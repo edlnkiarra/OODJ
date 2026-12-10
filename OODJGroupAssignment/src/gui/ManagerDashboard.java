@@ -30,8 +30,11 @@ public class ManagerDashboard extends javax.swing.JFrame {
     
     // return to login screen and close this window
     private void logout() {
-    new gui.LoginFrame().setVisible(true);
-    this.dispose();
+    int answer = JOptionPane.showConfirmDialog( this,"Are you sure you want to logout?","Confirm Logout",JOptionPane.YES_NO_OPTION);
+        if (answer == JOptionPane.YES_OPTION) {
+            new gui.LoginFrame().setVisible(true);
+            this.dispose();
+        }
     }
     
     // fill the admin table with the given list

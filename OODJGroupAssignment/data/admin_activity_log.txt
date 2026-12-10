@@ -69,3 +69,5 @@
 2026-12-10 23:21:14|A001|Chloe Bennett|LOGOUT|-|Closed the window
 2026-12-10 23:25:50|A002|Daniel Hayes|LOGIN|-|Logged in
 2026-12-10 23:26:00|A002|Daniel Hayes|LOGOUT|-|Closed the window
+2026-12-11 00:13:12|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-11 00:14:16|A001|Chloe Bennett|LOGOUT|-|Logged out

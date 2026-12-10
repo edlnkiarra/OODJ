@@ -19,10 +19,24 @@ public class InstructorDashboard extends javax.swing.JFrame {
         if (instructor == null) throw new IllegalArgumentException("Instructor is required");
         this.instructor = instructor;
         initComponents();
+        btnLogout.addActionListener(e -> logout());
         setTitle("Self Defence Academy - Instructor Dashboard");
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         refreshAll();
+    }
+    
+    private void logout() {
+        int answer = JOptionPane.showConfirmDialog(
+            this,
+            "Are you sure you want to logout?",
+            "Confirm Logout",
+            JOptionPane.YES_NO_OPTION
+        );
+        if (answer == JOptionPane.YES_OPTION) {
+            new LoginFrame().setVisible(true);
+            dispose();
+        }
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -226,8 +240,6 @@ public class InstructorDashboard extends javax.swing.JFrame {
         for (Rating r : list) {
             ratingModel.addRow(new Object[]{r.getRatingId(), r.getStudentId(), r.getClassId(), r.getScore(), r.getComment()});
         }
-        setTitle("Self Defence Academy - Instructor Dashboard | Average Rating: "
-                + String.format(java.util.Locale.ROOT, "%.2f", service.getAverageRating(instructor.getId())));
     }
     private int selected(JTable t){int r=t.getSelectedRow(); return r<0?-1:t.convertRowIndexToModel(r);}
     private void addClass(){
