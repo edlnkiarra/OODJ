@@ -17,7 +17,7 @@ import service.*;
 public class ManagerDashboard extends javax.swing.JFrame {
     private ManagerService managerService = new ManagerService();;
     
-    // *****    
+    // set up the dashboard and load initial data for all tabs
     public ManagerDashboard(Manager manager) {
         initComponents();
         setTitle("SDAMS - Manager Dashboard ("+manager.getEmail()+")");
@@ -28,21 +28,23 @@ public class ManagerDashboard extends javax.swing.JFrame {
         loadFilteredRevenue();
     }
     
+    // return to login screen and close this window
     private void logout() {
     new gui.LoginFrame().setVisible(true);
     this.dispose();
     }
     
-    //***
+    // fill the admin table with the given list
     private void loadAdmins(List <Administrator> list){
         DefaultTableModel model = (DefaultTableModel) tblAdmin.getModel();
-        model.setRowCount(0);             // emptying the table
+        model.setRowCount(0); // clear old rows first
         for (Administrator a : list) {
             model.addRow(new Object[]{a.getId(), a.getName(), a.getEmail(), a.getPassword(), a.getSalary()});
         }
     }
     
-    // ** id == null berarti Add, selain itu Update. old = isi awal kotak input
+    // show a dialog too add new admin (when id is null)
+    // or update an existing one
     private void saveAdmin(String id, String[] old) {
         javax.swing.JTextField name = new javax.swing.JTextField(old[0]);
         javax.swing.JTextField email = new javax.swing.JTextField(old[1]);
@@ -73,7 +75,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
         }
     }
     
-    // **
+    // convert the selected role dropdown text into a role enum (or null for "All")
     private Role getSelectedStaffRole() {
     String selected = (String) cbStaffRole.getSelectedItem();
     if (selected == null || selected.equalsIgnoreCase("All")) {
@@ -96,7 +98,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
     }
     return null;
 }
-    // **
+    // load filtered staff rows and update the role count 
     private void loadStaffReport() {
         try {
             Role role = getSelectedStaffRole();
@@ -116,6 +118,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
             }
 
             lblStaffTotal.setText("Total Staff: " + list.size());
+            // count each staff role for the summary label
             int mgr = managerService.countRole(list, Role.MANAGER);
             int adm = managerService.countRole(list, Role.ADMINISTRATOR);
             int ins = managerService.countRole(list, Role.INSTRUCTOR);
@@ -132,12 +135,13 @@ public class ManagerDashboard extends javax.swing.JFrame {
         }
     }
 
-    //****
+    // summary stats for the current shown revenue table 
     private int totalCount;
     private double totalRevenue;
     private String bestPeriod;
     private double bestRevenue;
 
+    // build the revenue table  by year and month/year view
     private void loadFilteredRevenue() {
         try {
             String year = cbRevYear.getSelectedItem().toString();
@@ -184,6 +188,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
         }
     }
 
+    // add one period row if there are payments matching that date prefix 
     private void addPeriodRow(DefaultTableModel model, List<Payment> list, String period) {
         int count = 0;
         double revenue = 0;
@@ -197,6 +202,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
             model.addRow(new Object[]{period, count, String.format("%.2f", revenue)});
             totalCount += count;
             totalRevenue += revenue;
+            // track the period with the highest revenue
             if (revenue > bestRevenue) {
                 bestRevenue = revenue;
                 bestPeriod = period;
@@ -562,14 +568,14 @@ public class ManagerDashboard extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    // ****
+    // delete the selected admin after asking confirmation
     private void btnAdminDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdminDeleteActionPerformed
         int row = tblAdmin.getSelectedRow();
         if (row<0){
             JOptionPane.showMessageDialog(this, "Please select a row first.");
             return;
         }
-        String id = tblAdmin.getValueAt(row, 0).toString();   // kolom 0 = ID
+        String id = tblAdmin.getValueAt(row, 0).toString();   // column 0 = ID
         int answer = JOptionPane.showConfirmDialog(this, "Delete " + id + "?",
         "Confirm Delete", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
         if (answer == JOptionPane.YES_OPTION) {
@@ -582,21 +588,23 @@ public class ManagerDashboard extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnAdminDeleteActionPerformed
 
+    // filter the admin table by search text 
     private void btnAdminSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdminSearchActionPerformed
         loadAdmins(managerService.search(txtAdminSearch.getText()));
     }//GEN-LAST:event_btnAdminSearchActionPerformed
 
+    // clear the admin search box and show all admins 
     private void btnAdminResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdminResetActionPerformed
         txtAdminSearch.setText("");
         loadAdmins(managerService.getAll());
     }//GEN-LAST:event_btnAdminResetActionPerformed
 
-    // **
+    // open the form to add a new admin
     private void btnAdminAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdminAddActionPerformed
         saveAdmin(null, new String[]{"","","",""});
     }//GEN-LAST:event_btnAdminAddActionPerformed
 
-    //**
+    // open the form pre-filled with the selected admin's details
     private void btnAdminUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdminUpdateActionPerformed
         int row = tblAdmin.getSelectedRow();
         if (row < 0) {
@@ -643,6 +651,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
         loadFilteredRevenue();
     }//GEN-LAST:event_btnRevenueResetActionPerformed
 
+    // format the revenue table as plain text and open the print/PDF dialog
     private void btnRevenueExportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRevenueExportActionPerformed
         // TODO add your handling code here:
         if (tblRevenue.getRowCount() == 0) {
@@ -658,6 +667,7 @@ public class ManagerDashboard extends javax.swing.JFrame {
             String dateNow = java.time.LocalDate.now().toString();
             double avg = totalCount == 0 ? 0 : totalRevenue / totalCount;
 
+            // build report text
             StringBuilder sb = new StringBuilder();
             sb.append("SDAMS - REVENUE REPORT\n");
             sb.append("============================================================\n");
