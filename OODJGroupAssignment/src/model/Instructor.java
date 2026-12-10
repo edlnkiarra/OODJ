@@ -5,10 +5,9 @@ public class Instructor extends Staff {
     private double averageRating;
 
     public Instructor(String id, String name, String email, String password, double salary,
-                      String specialization, double averageRating) {
+                      String specialization) {
         super(id, name, email, password, Role.INSTRUCTOR, salary);
         this.specialization = specialization;
-        this.averageRating = averageRating;
     }
 
     public String getSpecialization(){
@@ -16,13 +15,6 @@ public class Instructor extends Staff {
     }
     public void setSpecialization(String specialization){ 
         this.specialization = specialization; 
-    }
-
-    public double getAverageRating(){ 
-        return averageRating;
-    }
-    public void setAverageRating(double averageRating){
-        this.averageRating = averageRating; 
     }
 
     @Override

@@ -166,8 +166,7 @@ public class ManagerService {
             return new Administrator(p[0], p[1], p[2], p[3], Double.parseDouble(p[5]));
         }
         if (role.equals("INSTRUCTOR")) {
-            return new Instructor(p[0], p[1], p[2], p[3], Double.parseDouble(p[5]),
-                    p[6], Double.parseDouble(p[7]));
+            return new Instructor(p[0], p[1], p[2], p[3], Double.parseDouble(p[5]), p[6]);
         }
         if (role.equals("FACILITIES_OFFICER")) {
             return new FacilitiesOfficer(p[0], p[1], p[2], p[3], Double.parseDouble(p[5]));

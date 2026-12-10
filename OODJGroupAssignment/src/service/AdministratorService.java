@@ -201,7 +201,7 @@ public class AdministratorService {
             }
             if (role.equals("INSTRUCTOR")){
                 return new Instructor(p[0], p[1], p[2], p[3], salary,
-                        p.length > 6 ? p[6] : "", 0.0);
+                        p.length > 6 ? p[6] : "");
             }
             if (role.equals("FACILITIES_OFFICER")){
                 return new FacilitiesOfficer(p[0], p[1], p[2], p[3], salary);
@@ -294,7 +294,7 @@ public class AdministratorService {
     private Staff createStaff(Role role, String id, String name, String email, String password,
                               double salary, String specialization, double rating){
         if (role == Role.INSTRUCTOR){
-            return new Instructor(id, name, email, password, salary, specialization.trim(), rating);
+            return new Instructor(id, name, email, password, salary, specialization.trim());
         }
         if (role == Role.FACILITIES_OFFICER){
             return new FacilitiesOfficer(id, name, email, password, salary);
