@@ -24,6 +24,6 @@ public class Instructor extends Staff {
 
     @Override
     public String toFileString() {
-        return super.toFileString() + "|" + specialization + "|" + averageRating;
+        return super.toFileString() + "|" + specialization;
     }
 }
