@@ -39,3 +39,35 @@
 2026-12-09 22:56:36|A001|Chloe Bennett|LOGOUT|-|Closed the window
 2026-12-09 23:13:20|A001|Chloe Bennett|LOGIN|-|Logged in
 2026-12-09 23:13:58|A001|Chloe Bennett|LOGOUT|-|Logged out
+2026-12-10 11:27:48|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-10 11:28:02|A001|Chloe Bennett|LOGOUT|-|Logged out
+2026-12-10 11:28:34|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-10 11:45:58|A001|Chloe Bennett|ADD|STAFF|I006 - Michael Scott (Instructor)
+2026-12-10 11:49:24|A001|Chloe Bennett|UPDATE|STAFF|T002 - Penelope Fox (password changed)
+2026-12-10 11:50:53|A001|Chloe Bennett|DELETE|STAFF|I006 - Michael Scott (Instructor)
+2026-12-10 11:59:23|A001|Chloe Bennett|LOGOUT|-|Logged out
+2026-12-10 12:00:36|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-10 12:01:30|A001|Chloe Bennett|UPDATE|STAFF|T002 - Penelope Fox
+2026-12-10 12:02:57|A001|Chloe Bennett|UPDATE|STAFF|T002 - Penelope Fox (password changed)
+2026-12-10 12:04:38|A001|Chloe Bennett|LOGOUT|-|Logged out
+2026-12-10 12:07:20|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-10 12:20:35|A001|Chloe Bennett|ADD|STUDENT|S006 - Alex Turneer
+2026-12-10 12:22:14|A001|Chloe Bennett|ADD|STUDENT|S007 - Noah Smith
+2026-12-10 12:22:25|A001|Chloe Bennett|DELETE|STUDENT|S007 - Noah Smith
+2026-12-10 12:27:02|A001|Chloe Bennett|ADD|STUDENT|S007 - Ryan Cooper
+2026-12-10 12:28:47|A001|Chloe Bennett|DELETE|STUDENT|S006 - Alex Turneer
+2026-12-10 12:28:52|A001|Chloe Bennett|DELETE|STUDENT|S007 - Ryan Cooper
+2026-12-10 12:30:39|A001|Chloe Bennett|ADD|STUDENT|S006 - Alex Turner
+2026-12-10 12:31:39|A001|Chloe Bennett|DELETE|STUDENT|S006 - Alex Turner
+2026-12-10 12:32:49|A001|Chloe Bennett|ADD|STUDENT|S006 - Alex Turner
+2026-12-10 12:35:33|A001|Chloe Bennett|ADD|STUDENT|S007 - Ryan Cooper
+2026-12-10 12:38:47|A001|Chloe Bennett|UPDATE|STUDENT|S004 - Sophee Patel (password changed)
+2026-12-10 12:39:47|A001|Chloe Bennett|DELETE|STUDENT|S006 - Alex Turner
+2026-12-10 12:45:39|A001|Chloe Bennett|LOGOUT|-|Logged out
+2026-12-10 22:39:56|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-10 23:20:50|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-10 23:21:14|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-10 23:25:50|A002|Daniel Hayes|LOGIN|-|Logged in
+2026-12-10 23:26:00|A002|Daniel Hayes|LOGOUT|-|Closed the window
+2026-12-11 00:13:12|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-11 00:14:16|A001|Chloe Bennett|LOGOUT|-|Logged out
