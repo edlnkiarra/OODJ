@@ -16,7 +16,7 @@ I005|Olivia Reid|olivia@sda.com|1234|INSTRUCTOR|4150.0|Muay Thai|4.7
 S001|Lucas Thorne|lucas@sda.com|1234|STUDENT|Karate
 S002|Mia Alvarez|mia@sda.com|1234|STUDENT|Judo
 S003|Nathaniel Cross|nathaniel@sda.com|1234|STUDENT|Taekwondo
-S004|Sophia Patel|sophia@sda.com|1234|STUDENT|MMA
+S004|Sophee Patel|sophee@sda.com|1234|STUDENT|Muay Thai
 S005|Theo Jenkins|theo@sda.com|1234|STUDENT|Muay Thai
 F001|Hannah Abbott|hannah@sda.com|1234|FACILITIES_OFFICER|3200.0
 F002|Isaac Bell|isaac@sda.com|1234|FACILITIES_OFFICER|3300.0
@@ -24,8 +24,9 @@ F003|Jasmine Kaur|jasmine@sda.com|1234|FACILITIES_OFFICER|3150.0
 F004|Kevin Park|kevin@sda.com|1234|FACILITIES_OFFICER|3250.0
 F005|Lauren Shaw|lauren@sda.com|1234|FACILITIES_OFFICER|3200.0
 T001|Owen Miller|owen@sda.com|1234|ATTENDANCE_OFFICER|3000.0
-T002|Penelope Fox|penelope@sda.com|1234|ATTENDANCE_OFFICER|3100.0
+T002|Penelope Fox|penelope@sda.com|1234567890|ATTENDANCE_OFFICER|3300.0
 T003|Quentin Ross|quentin@sda.com|1234|ATTENDANCE_OFFICER|3050.0
 T004|Rachel Kim|rachel@sda.com|1234|ATTENDANCE_OFFICER|3000.0
 T005|Samuel Wright|samuel@sda.com|1234|ATTENDANCE_OFFICER|3150.0
 
+S007|Ryan Cooper|ryan@sda.com|1234|STUDENT|Karate
