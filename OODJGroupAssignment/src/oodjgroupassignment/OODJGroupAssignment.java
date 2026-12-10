@@ -8,7 +8,7 @@ import util.DataInitializer;
 public class OODJGroupAssignment {
 
     public static void main(String[] args) {
-        DataInitializer.init();   // bikin data/users.txt & data/payments.txt kalau belum ada
+        DataInitializer.init();   
 
         SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
     }

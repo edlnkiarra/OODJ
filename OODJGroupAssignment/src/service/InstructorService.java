@@ -23,8 +23,9 @@ public class InstructorService {
     private static final DateTimeFormatter SCHEDULE_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    // helpers 
+    // file helpers 
 
+    // read all lines from text file
     private List<String> readLines(String file){
         try{
             return new ArrayList<>(Files.readAllLines(Paths.get(file)));
@@ -33,6 +34,7 @@ public class InstructorService {
         }
     }
 
+    // overwrite a text file with updated lines
     private void writeLines(String file, List<String> lines){
         try{
             Files.write(Paths.get(file), lines);
@@ -41,7 +43,7 @@ public class InstructorService {
         }
     }
 
-    // 1. Manage Class Schedule 
+    // ==================== MANAGE CLASS SCHEDULE 
 
     // ClassID|InstructorID|Discipline|Schedule|Capacity|Fee|Status
     private TrainingClass parseClass(String line){
@@ -53,6 +55,7 @@ public class InstructorService {
                 Integer.parseInt(p[4]), Double.parseDouble(p[5]), p[6]);
     }
 
+    // read all classes from the file
     private List<TrainingClass> getAllClasses(){
         List<TrainingClass> list = new ArrayList<>();
         for (String line : readLines(CLASSES_FILE)){
@@ -64,7 +67,7 @@ public class InstructorService {
         return list;
     }
 
-    // view classes
+    // get classes belonging to one instructor
     public List<TrainingClass> getClassesByInstructor(String instructorId){
         List<TrainingClass> list = new ArrayList<>();
         for (TrainingClass c : getAllClasses()){
@@ -90,7 +93,7 @@ public class InstructorService {
         return result;
     }
 
-    // next ID (highest number + 1)
+    // generate next class ID (highest number + 1)
     private String generateClassId(){
         int max = 0;
         for (TrainingClass c : getAllClasses()){
@@ -112,6 +115,7 @@ public class InstructorService {
         }
     }
 
+    // validate class fields and make sure there is no time clash
     private void validateClass(String instructorId, String discipline, String schedule,
                                int capacity, double fee, String ownClassId){
         if (discipline.trim().isEmpty()){
@@ -139,7 +143,7 @@ public class InstructorService {
         }
     }
 
-    // add
+    // add a new active class
     public void addClass(String instructorId, String discipline, String schedule,
                          int capacity, double fee){
         validateClass(instructorId, discipline, schedule, capacity, fee, "");
@@ -150,7 +154,7 @@ public class InstructorService {
         writeLines(CLASSES_FILE, lines);
     }
 
-    // update - only the instructor's own class, and not a cancelled one
+    // update an instructor's own class, unless it is already cancelled
     public void updateClass(String classId, String instructorId, String discipline,
                             String schedule, int capacity, double fee){
         validateClass(instructorId, discipline, schedule, capacity, fee, classId);
@@ -172,13 +176,10 @@ public class InstructorService {
         }
         throw new IllegalArgumentException("Class not found.");
     }
-
-    //**
     
-    // when a class is cancelled, cancel every active booking of that class too
-    // returns how many bookings were cancelled
+    // cancel active bookings for a cancelled class and return how many were cancelled
     private int cancelBookingsOfClass(String classId){
-        // nobody has booked anything yet, so there is nothing to cancel
+        // no bookings file means no booking to cancel
         if (!Files.exists(Paths.get(BOOKINGS_FILE))){
             return 0;
         }
@@ -203,7 +204,7 @@ public class InstructorService {
         return count;
     }
     
-    // cancel - also cancels the bookings of that class
+    // cancel a class and also cancel its bookings
     public int cancelClass(String classId, String instructorId){
         List<String> lines = readLines(CLASSES_FILE);
         for (int i = 0; i < lines.size(); i++){
@@ -221,7 +222,7 @@ public class InstructorService {
         throw new IllegalArgumentException("Class not found.");
     }
 
-    // 2. Issue Facility Problem 
+    // ==================== ISSUE FACILITY PROBLEMS
 
     // IssueID|InstructorID|LocationOrItem|Description|Status|ReportedDate
     private FacilityIssue parseIssue(String line){
@@ -232,6 +233,7 @@ public class InstructorService {
         return new FacilityIssue(p[0], p[1], p[2], p[3], p[4], p[5]);
     }
 
+    // read all facility issues from file
     private List<FacilityIssue> getAllIssues(){
         List<FacilityIssue> list = new ArrayList<>();
         for (String line : readLines(ISSUES_FILE)){
@@ -243,7 +245,7 @@ public class InstructorService {
         return list;
     }
 
-    // view - only the reports made by this instructor
+    // get facility issues reported by this instructor
     public List<FacilityIssue> getIssuesByInstructor(String instructorId){
         List<FacilityIssue> list = new ArrayList<>();
         for (FacilityIssue f : getAllIssues()){
@@ -269,6 +271,7 @@ public class InstructorService {
         return result;
     }
 
+    // create the next facility issue ID
     private String generateIssueId(){
         int max = 0;
         for (FacilityIssue f : getAllIssues()){
@@ -280,6 +283,7 @@ public class InstructorService {
         return String.format("FI%03d", max + 1);
     }
 
+    // check location and description are valid
     private void validateIssue(String location, String description){
         if (location.trim().isEmpty()){
             throw new IllegalArgumentException("Location or item cannot be empty.");
@@ -292,7 +296,7 @@ public class InstructorService {
         }
     }
 
-    // add - status starts as PENDING, date is today
+    // add a new issue starting as PENDING with today's date
     public void addIssue(String instructorId, String location, String description){
         validateIssue(location, description);
         FacilityIssue f = new FacilityIssue(generateIssueId(), instructorId,
@@ -302,7 +306,7 @@ public class InstructorService {
         writeLines(ISSUES_FILE, lines);
     }
 
-    // update - only own report, and only while still PENDING
+    // update own issue only while it is still PENDING
     public void updateIssue(String issueId, String instructorId,
                             String location, String description){
         validateIssue(location, description);
@@ -323,7 +327,7 @@ public class InstructorService {
         throw new IllegalArgumentException("Issue not found.");
     }
 
-    // delete - only own report, and only while still PENDING
+    // delete own issue only while it is still PENDING
     public void deleteIssue(String issueId, String instructorId){
         List<String> lines = readLines(ISSUES_FILE);
         for (int i = 0; i < lines.size(); i++){
@@ -340,7 +344,7 @@ public class InstructorService {
         throw new IllegalArgumentException("Issue not found.");
     }
 
-    // ================= 3. View Instructor Rating =================
+    // ==================== VIEW INSTRUCTOR RATING
 
     // RatingID|StudentID|InstructorID|ClassID|Score|Comment
     private Rating parseRating(String line){
@@ -351,7 +355,7 @@ public class InstructorService {
         return new Rating(p[0], p[1], p[2], p[3], Integer.parseInt(p[4]), p[5]);
     }
 
-    // view - ratings given to this instructor
+    // get all ratings given to this instructor
     public List<Rating> getRatingsByInstructor(String instructorId){
         List<Rating> list = new ArrayList<>();
         for (String line : readLines(RATINGS_FILE)){
@@ -363,7 +367,7 @@ public class InstructorService {
         return list;
     }
 
-    // search by class ID, score or comment
+    // search ratings by class ID, score or comment
     public List<Rating> searchRatings(String instructorId, String keyword){
         String k = keyword.toLowerCase().trim();
         List<Rating> result = new ArrayList<>();
@@ -377,7 +381,7 @@ public class InstructorService {
         return result;
     }
     
-    // overall average score (0 if there is no rating yet)
+    // calculate average rating score (returns 0 if no rating yet)
     public double getAverageRating(String instructorId){
         List<Rating> list = getRatingsByInstructor(instructorId);
         if (list.isEmpty()){
