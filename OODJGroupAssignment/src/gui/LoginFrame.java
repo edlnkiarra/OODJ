@@ -106,15 +106,18 @@ public class LoginFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_txtPasswordActionPerformed
 
+    // check input, log the user in, and open their dashboard
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
         String email = txtEmail.getText();
         String password = new String(txtPassword.getPassword());
         
+        // stop if either field is blank
         if (email.trim().isEmpty() || password.trim().isEmpty()){
             JOptionPane.showMessageDialog(this,"Email and password cannot be empty.","Login Failed", JOptionPane.ERROR_MESSAGE);
             return;
         }
         
+        // check login details
         User user = authService.login(email,password);
         if (user == null){
             JOptionPane.showMessageDialog(this,"Wrong email or password.", "Login Failed", JOptionPane.ERROR_MESSAGE);
@@ -122,10 +125,12 @@ public class LoginFrame extends javax.swing.JFrame {
             return;
         }
         
+        // open dashboard and close login window
         openDashboard(user);
         dispose();
     }//GEN-LAST:event_btnLoginActionPerformed
 
+    // open the dashboard for the logged-in user's role
     private void openDashboard(User user) {
     if (user.getRole() == Role.MANAGER) {
         new ManagerDashboard((Manager) user).setVisible(true);
@@ -140,9 +145,10 @@ public class LoginFrame extends javax.swing.JFrame {
     } else if (user.getRole() == Role.FACILITIES_OFFICER) {
         new FacilitiesOfficerDashboard((FacilitiesOfficer) user).setVisible(true);   
     } else {
+        // fallback for roles without dashboard
         JOptionPane.showMessageDialog(
             this,
-            user.getMenu() + "\n(Dashboard belum dibuat)"
+            user.getMenu() + "\n(No Dashboard)"
         );
         new LoginFrame().setVisible(true);
     }

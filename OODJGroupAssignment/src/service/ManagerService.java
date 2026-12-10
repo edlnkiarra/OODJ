@@ -7,13 +7,12 @@ import java.util.List;
 import model.*;
 
 public class ManagerService {
-    // =========================================================
-    // MANAGE ADMINISTRATOR (AdministratorService)
+    // ==================== MANAGE ADMINISTRATOIR
 
-    // path to the text file (one record per line, separated by |)
+    // text file (one record per line, separated by |)
     public static final String FILE ="data/users.txt";
     
-    // read all lines from the file so other methods can view or edit them
+    // read all lines from admin file
     private List<String> readLines(){
         try{
             return new ArrayList<>(Files.readAllLines(Paths.get(FILE)));
@@ -22,7 +21,7 @@ public class ManagerService {
         }
     }
     
-    // override the file with updated lines
+    // overwrite the admin file with updated lines
     private void writeLines(List<String> lines){
         try{
             Files.write(Paths.get(FILE), lines);
@@ -40,7 +39,7 @@ public class ManagerService {
         return new Administrator(p[0], p[1], p[2], p[3], Double.parseDouble(p[5]));
     }
     
-    // view - read the file and collects valid Admin records
+    // return all valid administrator records
     public List<Administrator> getAll(){
         List<Administrator> list = new ArrayList<>();
         for (String line : readLines()){
@@ -52,7 +51,7 @@ public class ManagerService {
         return list;
     }
     
-    // search - case insensitive match (ID, name, or email)
+    // search admins by ID, name, or email (case-insensitive)
     public List<Administrator> search(String keyword){
         String k = keyword.toLowerCase().trim();
         List<Administrator> result = new ArrayList<>();
@@ -66,7 +65,7 @@ public class ManagerService {
         return result;
     }
     
-    // generate ID (with highest number increments by 1)
+    // generate next admin ID (with highest number increments by 1)
     private String generateId(){
         int max =0;
         for (Administrator a : getAll()){
@@ -78,7 +77,7 @@ public class ManagerService {
         return String.format("A%03d", max +1);
     }
     
-    // ** validate input 
+    // check that admin fields are valid and email is not already used
     private void validate(String name, String email, String password, double salary, String ownId){
         if (name.trim().isEmpty()){
             throw new IllegalArgumentException("Name cannot be empty.");
@@ -103,7 +102,7 @@ public class ManagerService {
         }
     }
     
-    // add - validates input, generate next ID, append new line, save file
+    // validates input, generate next ID, append new line, save file
     public void add(String name, String email, String password, double salary){
         validate(name, email, password, salary, "");
         Administrator admin = new Administrator(generateId(), name.trim(), email.trim(), password, salary);
@@ -112,7 +111,7 @@ public class ManagerService {
         writeLines(lines);
     }
     
-    // ** update - validate input, locate matching keyword, replace it, save the file
+    // validate and update existing admin record
     public void update(String id, String name, String email, String password, double salary){
         validate(name, email, password, salary, id);
         List<String> lines = readLines();
@@ -128,7 +127,7 @@ public class ManagerService {
         throw new IllegalArgumentException("Administrator not found.");
     }
     
-    // delete - locate matching with keyword, remove from list, save file
+    // remove an admin by ID and save the file
     public void delete(String id){
         List<String> lines = readLines();
         for (int i = 0; i < lines.size(); i++){
@@ -142,9 +141,7 @@ public class ManagerService {
         throw new IllegalArgumentException("Administrator not found.");
     }
 
-    // =========================================================
-    // STAFF REPORT (StaffReportService)
-    // =========================================================
+    // ==================== STAFF REPORT
 
     public static final String USERS_FILE = "data/users.txt";
     
@@ -157,7 +154,7 @@ public class ManagerService {
         }
     }
     
-    // parse line into Staff subclass, return null for non-staff or invalid row
+    // convert lines into Staff object (return null if invalid/non-staff)
     private Staff parseStaff(String line){
         String[] p = line.split("\\|");
         if (p.length < 6) {
@@ -184,7 +181,7 @@ public class ManagerService {
         return null;
     }
     
-    // ** filter staff by role (null = all) and name keyword
+    // filter staff by role (null = all) and ID/name keyword
     public List<Staff> getStaffReport(Role role, String name){
         String k = name.toLowerCase().trim();
         List<Staff> result = new ArrayList<>();
@@ -214,9 +211,7 @@ public class ManagerService {
         return count;
     }
 
-    // =========================================================
-    // REVENUE REPORT (RevenueReportService)
-    // =========================================================
+    // ==================== REVENUE REPORT
 
     private static final String PAYMENTS_FILE = "data/payments.txt";
     
