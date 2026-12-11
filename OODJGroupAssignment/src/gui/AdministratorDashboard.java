@@ -388,7 +388,7 @@ public class AdministratorDashboard extends javax.swing.JFrame {
 
     // id == null means Add, otherwise Update. old = first values of the boxes
     private void showStaffForm(String id, Role oldRole, String[] old) {
-        JComboBox<Role> cmbRole = new JComboBox<>(new Role[]{Role.INSTRUCTOR, Role.FACILITIES_OFFICER, Role.ATTENDANCE_OFFICER, Role.MANAGER});
+        JComboBox<Role> cmbRole = new JComboBox<>(new Role[]{Role.MANAGER, Role.INSTRUCTOR, Role.FACILITIES_OFFICER, Role.ATTENDANCE_OFFICER});
         JTextField txtName = new JTextField(old[0], 20);
         JTextField txtEmail = new JTextField(old[1], 20);
         JPasswordField txtPassword = new JPasswordField(20);
