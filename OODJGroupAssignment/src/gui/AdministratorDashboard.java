@@ -371,7 +371,7 @@ public class AdministratorDashboard extends javax.swing.JFrame {
     // ================= staff =================
 
     private void addStaff() {
-        showStaffForm(null, Role.INSTRUCTOR, new String[]{"", "", "", ""});
+        showStaffForm(null, Role.MANAGER, new String[]{"", "", "", ""});
     }
 
     private void updateStaff() {

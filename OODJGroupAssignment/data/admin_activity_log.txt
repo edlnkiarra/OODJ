@@ -74,3 +74,5 @@
 2026-12-12 01:58:07|A001|Chloe Bennett|LOGOUT|-|Closed the window
 2026-12-12 01:58:08|A001|Chloe Bennett|LOGOUT|-|Closed the window
 2026-12-12 02:05:27|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-12 02:29:09|A001|Chloe Bennett|LOGOUT|-|Logged out
+2026-12-12 02:29:18|A001|Chloe Bennett|LOGIN|-|Logged in
