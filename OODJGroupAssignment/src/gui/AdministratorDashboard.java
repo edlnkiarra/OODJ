@@ -195,7 +195,7 @@ public class AdministratorDashboard extends javax.swing.JFrame {
                 String rating = "-";
                 if (s instanceof Instructor) {
                     special = ((Instructor) s).getSpecialization();
-                    rating = String.valueOf(((Instructor) s).getAverageRating());
+                    rating = String.valueOf(service.getInstructorAverageRating(s.getId()));
                 }
                 staffModel.addRow(new Object[]{s.getId(), s.getName(), s.getEmail(), s.getRole(),
                     s.getSalary(), special, rating});

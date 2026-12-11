@@ -16,6 +16,7 @@ public class AdministratorService {
     private static final String PAYMENTS_FILE = "data/payments.txt";
     private static final String BOOKINGS_FILE = "data/bookings.txt";
     private static final String CLASSES_FILE = "data/classes.txt";
+    private static final String RATINGS_FILE = "data/ratings.txt";
     private static final String LOG_FILE = "data/admin_activity_log.txt";
 
     // the administrator who is logged in (set by the dashboard, used by the activity log)
@@ -199,8 +200,8 @@ public class AdministratorService {
                 return new Manager(p[0], p[1], p[2], p[3], salary);
             }
             if (role.equals("INSTRUCTOR")){
-                double rating = (p.length > 7 && !p[7].isEmpty()) ? Double.parseDouble(p[7]) : 0.0;
-                return new Instructor(p[0], p[1], p[2], p[3], salary, p.length > 6 ? p[6] : "", rating);
+                return new Instructor(p[0], p[1], p[2], p[3], salary,
+                        p.length > 6 ? p[6] : "");
             }
             if (role.equals("FACILITIES_OFFICER")){
                 return new FacilitiesOfficer(p[0], p[1], p[2], p[3], salary);
@@ -246,6 +247,31 @@ public class AdministratorService {
         }
         return result;
     }
+    
+    // Calculate an instructor's average rating using records from ratings.txt
+    public double getInstructorAverageRating(String instructorId) {
+        double totalRating = 0.0;
+        int count = 0;
+
+        for (String line : readLines(RATINGS_FILE)) {
+            String[] p = line.split("\\|", -1);
+
+            // Rating format:
+            // RatingID|StudentID|InstructorID|ClassID|Score|Comment
+            if (p.length >= 5 && p[2].equals(instructorId)) {
+                try {
+                    totalRating += Double.parseDouble(p[4]);
+                    count++;
+                } catch (NumberFormatException e) {
+                    // Skip invalid rating records
+                }
+            }
+        }
+        if (count == 0) {
+            return 0.0;
+        }
+        return totalRating / count;
+    }
 
     // validate the staff only fields
     private void validateStaff(Role role, double salary, String specialization){
@@ -268,7 +294,7 @@ public class AdministratorService {
     private Staff createStaff(Role role, String id, String name, String email, String password,
                               double salary, String specialization, double rating){
         if (role == Role.INSTRUCTOR){
-            return new Instructor(id, name, email, password, salary, specialization.trim(), rating);
+            return new Instructor(id, name, email, password, salary, specialization.trim());
         }
         if (role == Role.FACILITIES_OFFICER){
             return new FacilitiesOfficer(id, name, email, password, salary);
@@ -303,9 +329,6 @@ public class AdministratorService {
         validate(name, email, password, false, id);
         validateStaff(old.getRole(), salary, specialization);
         double rating = 0.0;
-        if (old instanceof Instructor){
-            rating = ((Instructor) old).getAverageRating();
-        }
         String newPassword = password.isEmpty() ? old.getPassword() : password;
         Staff updated = createStaff(old.getRole(), id, name.trim(), email.trim(), newPassword,
                 salary, specialization, rating);

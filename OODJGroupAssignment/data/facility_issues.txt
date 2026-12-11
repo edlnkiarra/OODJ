@@ -3,7 +3,7 @@ FI002|I002|Hall 2|Air conditioner not cooling|IN_PROGRESS|2026-11-21
 FI003|I004|Gym Lights|Broken ceiling light|RESOLVED|2026-11-15
 FI004|I003|Mat Room B|Damaged floor tiles|PENDING|2026-11-22
 FI005|I001|Main Hall|Water leakage|IN_PROGRESS|2026-11-23
-FI006|I005|Changing Room A|Broken shower tap|RESOLVED|2026-11-24
+FI006|I005|Changing Room A|Broken shower tap|PENDING|2026-11-24
 FI007|I002|Equipment Store|Broken storage cabinet|IN_PROGRESS|2026-11-25
 FI008|I004|Hall 1|Faulty power socket|PENDING|2026-11-26
 FI009|I003|Mat Room A|Loose wall mirror|IN_PROGRESS|2026-11-27

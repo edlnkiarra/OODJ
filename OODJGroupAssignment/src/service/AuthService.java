@@ -39,7 +39,7 @@ public class AuthService{
         }
         
         if (role.equals("INSTRUCTOR")){
-            return new Instructor(data[0],data[1],data[2],data[3],salary,data[6],Double.parseDouble(data[7]));
+            return new Instructor(data[0],data[1],data[2],data[3],salary,data[6]);
         }
         
         if (role.equals("FACILITIES_OFFICER")){
