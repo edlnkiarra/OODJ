@@ -284,6 +284,12 @@ public class StudentService{
         for (Booking b : bookings){
             if (b.getBookingId().equals(bookingId) && b.getId().equals(student.getId())
                     && b.getStatus().equals(BOOKED)){
+                // a paid booking keeps its payment, so it may only move to a class with the same fee
+                TrainingClass oldClass = findClass(b.getClassId());
+                if (isPaid(bookingId) && (oldClass == null
+                        || Double.compare(oldClass.getFee(), findClass(newClassId).getFee()) != 0)){
+                    throw new IllegalArgumentException("This booking is already paid, so it can only be moved to a class with the same fee.");
+                }
                 b.setClassId(newClassId);
                 saveBookings(bookings);
                 return;

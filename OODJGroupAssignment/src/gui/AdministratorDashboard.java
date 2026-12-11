@@ -552,7 +552,7 @@ public class AdministratorDashboard extends javax.swing.JFrame {
         int payments = service.countPayments(id);
         if (bookings + payments > 0) {
             message += "\nThis student has " + bookings + " booking(s) and " + payments
-                    + " payment(s). The payment records are kept.";
+                    + " payment(s). Active bookings will be cancelled; the payment records are kept.";
         }
         int answer = JOptionPane.showConfirmDialog(this, message, "Delete Student", JOptionPane.YES_NO_OPTION);
         if (answer == JOptionPane.YES_OPTION) {

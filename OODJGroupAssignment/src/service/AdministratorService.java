@@ -444,7 +444,27 @@ public class AdministratorService {
         }
         lines.remove(index);
         writeLines(USERS_FILE, lines);
-        logActivity("DELETE", "STUDENT", id + " - " + student.getName());
+        int cancelled = cancelBookingsOfStudent(id);
+        logActivity("DELETE", "STUDENT", id + " - " + student.getName()
+                + (cancelled > 0 ? " (" + cancelled + " booking(s) cancelled)" : ""));
+    }
+
+    // set every BOOKED booking of this student to CANCELLED so the seats are freed (returns how many)
+    private int cancelBookingsOfStudent(String studentId){
+        List<String> bookings = readLines(BOOKINGS_FILE);
+        int count = 0;
+        for (int i = 0; i < bookings.size(); i++){
+            String[] p = bookings.get(i).split("\\|", -1);
+            if (p.length >= 5 && p[1].equals(studentId) && p[4].equals("BOOKED")){
+                p[4] = "CANCELLED";
+                bookings.set(i, String.join("|", p));
+                count++;
+            }
+        }
+        if (count > 0){
+            writeLines(BOOKINGS_FILE, bookings);
+        }
+        return count;
     }
 
     // how many lines of a file have this student ID in the given column (used for the delete warning)

@@ -79,6 +79,7 @@ public class ManagerService {
     
     // check that admin fields are valid and email is not already used
     private void validate(String name, String email, String password, double salary, String ownId){
+        email = email.trim();   // compare the email exactly as it will be saved
         if (name.trim().isEmpty()){
             throw new IllegalArgumentException("Name cannot be empty.");
         }
@@ -88,8 +89,8 @@ public class ManagerService {
         if (password.length() < 4){
             throw new IllegalArgumentException("Password must be at least 4 char.");
         }
-        if (salary <= 0){
-            throw new IllegalArgumentException("Salary must be more than 0.");
+        if (Double.isNaN(salary) || Double.isInfinite(salary) || salary <= 0){
+            throw new IllegalArgumentException("Salary must be a number more than 0.");
         }
         if (name.contains("|") || email.contains("|") || password.contains("|")){
             throw new IllegalArgumentException("Character '|' is not allowed.");

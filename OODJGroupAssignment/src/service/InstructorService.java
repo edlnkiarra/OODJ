@@ -165,6 +165,11 @@ public class InstructorService {
                 if (c.getStatus().equals("CANCELLED")){
                     throw new IllegalArgumentException("Cancelled class cannot be updated.");
                 }
+                int booked = countActiveBookings(classId);
+                if (capacity < booked){
+                    throw new IllegalArgumentException("Capacity cannot be less than the " + booked
+                            + " student(s) already booked.");
+                }
                 c.setDiscipline(discipline.trim());
                 c.setSchedule(schedule.trim());
                 c.setCapacity(capacity);
@@ -177,6 +182,21 @@ public class InstructorService {
         throw new IllegalArgumentException("Class not found.");
     }
     
+    // how many active (BOOKED) bookings a class has
+    private int countActiveBookings(String classId){
+        if (!Files.exists(Paths.get(BOOKINGS_FILE))){
+            return 0;
+        }
+        int count = 0;
+        for (String line : readLines(BOOKINGS_FILE)){
+            String[] p = line.split("\\|");
+            if (p.length >= 5 && p[2].equals(classId) && p[4].equals("BOOKED")){
+                count++;
+            }
+        }
+        return count;
+    }
+
     // cancel active bookings for a cancelled class and return how many were cancelled
     private int cancelBookingsOfClass(String classId){
         // no bookings file means no booking to cancel
