@@ -3,3 +3,30 @@ R002|S002|I002|C002|4|Good class
 R003|S003|I003|C003|5|Excellent
 R004|S004|I004|C004|4|Tough but fun
 R005|S005|I005|C005|5|Great energy
+R006|S002|I001|C001|4|Good basics
+R007|S006|I001|C006|5|Patient instructor
+R008|S003|I001|C006|3|Pace a bit fast
+R009|S007|I001|C007|4|Good kata practice
+R010|S004|I001|C007|5|Very motivating
+R011|S001|I002|C002|5|Great throws
+R012|S008|I002|C010|4|Clear demonstrations
+R013|S005|I002|C010|2|Class started late
+R014|S009|I002|C011|4|Helpful feedback
+R015|S003|I002|C011|5|Loved the drills
+R016|S004|I003|C003|4|Fun and energetic
+R017|S010|I003|C003|5|Great kicking drills
+R018|S006|I003|C014|3|Class too crowded
+R019|S002|I003|C014|4|Good warm-up
+R020|S007|I003|C014|5|Very supportive
+R021|S005|I004|C004|5|Great sparring tips
+R022|S001|I004|C018|3|Very tiring session
+R023|S008|I004|C018|4|Good technique focus
+R024|S009|I004|C019|5|Excellent coaching
+R025|S003|I004|C019|2|Hard for beginners
+R026|S010|I004|C020|4|Clear instructions
+R027|S006|I004|C020|5|Best class so far
+R028|S007|I005|C005|4|Good workout
+R029|S002|I005|C023|5|Strong technique tips
+R030|S008|I005|C023|3|Too much cardio
+R031|S010|I005|C024|4|Friendly instructor
+R032|S004|I005|C024|5|Will join again
