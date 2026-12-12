@@ -1,4 +1,3 @@
-//
 package oodjgroupassignment;
 
 import javax.swing.SwingUtilities;
