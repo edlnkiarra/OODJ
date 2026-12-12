@@ -230,7 +230,7 @@ public class StudentDashboard extends javax.swing.JFrame {
 
         jLabel2.setText("Payment Method: ");
 
-        cmbMethod.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Cash", "Credit Card", "Online Banking", "E-Wallet" }));
+        cmbMethod.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Cash", "Card", "Online Banking", "E-Wallet", "Transfer" }));
 
         btnPay.setText("Pay Selected Booking");
         btnPay.addActionListener(this::btnPayActionPerformed);

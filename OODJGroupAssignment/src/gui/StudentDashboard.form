@@ -455,11 +455,12 @@
             <Component class="javax.swing.JComboBox" name="cmbMethod">
               <Properties>
                 <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                  <StringArray count="4">
+                  <StringArray count="5">
                     <StringItem index="0" value="Cash"/>
-                    <StringItem index="1" value="Credit Card"/>
+                    <StringItem index="1" value="Card"/>
                     <StringItem index="2" value="Online Banking"/>
                     <StringItem index="3" value="E-Wallet"/>
+                    <StringItem index="4" value="Transfer"/>
                   </StringArray>
                 </Property>
               </Properties>
