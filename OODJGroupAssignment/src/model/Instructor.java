@@ -2,8 +2,7 @@ package model;
 
 public class Instructor extends Staff {
     private String specialization;
-    private double averageRating;
-
+    
     public Instructor(String id, String name, String email, String password, double salary,
                       String specialization) {
         super(id, name, email, password, Role.INSTRUCTOR, salary);
