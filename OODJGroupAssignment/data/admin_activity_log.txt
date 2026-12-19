@@ -76,3 +76,32 @@
 2026-12-12 02:05:27|A001|Chloe Bennett|LOGIN|-|Logged in
 2026-12-12 02:29:09|A001|Chloe Bennett|LOGOUT|-|Logged out
 2026-12-12 02:29:18|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 14:16:05|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 15:22:41|A001|Chloe Bennett|LOGOUT|-|Logged out
+2026-12-19 15:25:55|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 15:56:20|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-19 16:14:38|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 16:14:47|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-19 16:17:54|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 16:18:04|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-19 16:20:58|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 16:21:13|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-19 16:21:49|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 16:22:07|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-19 16:24:58|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 16:25:44|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-19 16:28:49|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 16:29:56|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-19 16:38:47|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 16:38:52|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-19 16:39:30|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 16:39:39|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-19 16:40:07|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 16:40:37|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-19 16:45:35|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 16:48:01|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 16:48:34|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-19 16:49:17|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 16:49:34|A001|Chloe Bennett|LOGOUT|-|Closed the window
+2026-12-19 16:50:25|A001|Chloe Bennett|LOGIN|-|Logged in
+2026-12-19 16:50:30|A001|Chloe Bennett|LOGOUT|-|Closed the window
